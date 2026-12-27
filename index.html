@@ -723,6 +723,15 @@ html.dark ::-webkit-scrollbar-track{background:var(--bg)}
       renderSetup();
     }
 
+    function showFirst() {
+      const first = Object.values(EXAM_DATA).find(e => e.subject === viewSubject && e.grade === viewGrade && e.questions.length);
+      if (first) return selectExam(first.id);
+      const title = SUBJECT_NAMES[viewSubject] + ' ' + viewGrade;
+      EXAM_DATA.empty = { id: 'empty', subject: viewSubject, grade: viewGrade, title, heading: title + ': chưa có đề', file: 'chưa có', desc: 'Tải đề lên rồi chọn đúng môn và lớp này.', defaultMinutes: 45, questions: [] };
+      shownExam = 'empty';
+      selectExam('empty');
+    }
+
     function renderTabs() {
       const cur = EXAM_DATA[state.selectedSubject];
       if (!cur.subject) Object.assign(cur, { subject: viewSubject || SUBJECTS[0], grade: viewGrade || '12' });
@@ -737,7 +746,7 @@ html.dark ::-webkit-scrollbar-track{background:var(--bg)}
         `<div class="col-span-full flex flex-wrap gap-2 pt-1">${list.length
           ? list.map(e => btn(`data-exam="${e.id}"`, e.id === cur.id, `${escapeHtml(e.title)} · ${e.questions.length} câu`)).join('')
           : '<p class="text-sm text-slate-500">Chưa có đề cho môn này. Bấm tải đề lên để thêm.</p>'}</div>`;
-      const pickFirst = () => { const first = examsOf(viewSubject)[0]; if (first) selectExam(first.id); else renderTabs(); };
+      const pickFirst = () => showFirst();
       el.querySelectorAll('[data-grade]').forEach(b => b.onclick = () => { viewGrade = b.dataset.grade; pickFirst(); });
       el.querySelectorAll('[data-sub]').forEach(b => b.onclick = () => { viewSubject = b.dataset.sub; pickFirst(); });
       el.querySelectorAll('[data-exam]').forEach(b => b.onclick = () => selectExam(b.dataset.exam));
@@ -1911,10 +1920,7 @@ async function deleteExam(exam){
     await new Promise((ok,no)=>{const t=db.transaction('exams','readwrite');t.objectStore('exams').delete(exam.id);t.oncomplete=ok;t.onabort=t.onerror=no;});
   }catch(e){ alert('Chưa xóa được đề, bạn thử lại nhé.'); return; }
   delete EXAM_DATA[exam.id];
-  const next=Object.values(EXAM_DATA).find(e=>e.grade===viewGrade&&e.subject===viewSubject&&e.questions.length);
-  state.selectedSubject=next?next.id:BASE_EXAMS[0]; state.selectedScope='ALL';
-  shownExam=state.selectedSubject;
-  renderSetup();
+  showFirst();
 }
 examDB.then(db=>{const r=db.transaction('exams').objectStore('exams').getAll();r.onsuccess=()=>{
   r.result.forEach(e=>{EXAM_DATA[e.id]=e;if(!BASE_EXAMS.includes(e.id))BASE_EXAMS.push(e.id);});
