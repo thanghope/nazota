@@ -128,6 +128,15 @@
     .hv-start{padding:13px;font-size:16px}
     button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #1d4e79;outline-offset:2px}
     @media(max-width:860px){.hv{grid-template-columns:minmax(0,1fr)}.hv-side{position:static}}
+    .hv [hidden]{display:none!important}
+    #btn-history{display:none}
+    .hv-menu{grid-column:1/-1;display:flex;gap:4px;background:#fff;border:1px solid #e2e4ee;border-radius:12px;padding:5px;overflow-x:auto}
+    .hv-menu button{flex:1;white-space:nowrap;padding:10px 12px;border-radius:8px;font-weight:700;font-size:14px;color:#475569}
+    .hv-menu button[aria-current]{background:#1d4e79;color:#fff}
+    .hv-panel{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;align-items:start}
+    .hv-panel h3{font-weight:800}.hv-panel .hv-card>p{font-size:14px;color:#666c85;margin:4px 0 12px;overflow-wrap:anywhere}
+    .hv-panel .hv-join input{flex:1;min-width:0}
+    #share-msg{margin-top:10px}
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -186,14 +195,28 @@
 <div class="hv">
   <div class="hv-top">
     <div><h2 id="hm-hello">Chào bạn</h2><p>Đề cương cuối kì 1, lớp 12. Chọn 3 bước rồi bắt đầu.</p></div>
-    <form id="join-form" class="hv-join"><label for="join-code">Có mã bài?</label><input id="join-code" maxlength="6" placeholder="VD: K7M2QP" autocomplete="off"><button class="hm-btn">Tìm bài</button><p id="join-msg" role="status"></p></form>
+    
   </div>
-  <div class="hv-main">
+  <nav class="hv-menu" aria-label="Khu vực">
+    <button type="button" data-tab="study" aria-current="page">Ôn tập</button>
+    <button type="button" data-tab="group">Làm chung</button>
+    <button type="button" data-tab="bank">Kho đề</button>
+    <button type="button" id="menu-history">Lịch sử</button>
+  </nav>
+  <div class="hv-panel" data-panel="group" hidden>
+    <section class="hv-card"><h3>Vào bài bằng mã</h3><p>Nhập mã 6 ký tự bạn bè hoặc thầy cô gửi.</p><form id="join-form" class="hv-join"><input id="join-code" maxlength="6" placeholder="VD: K7M2QP" aria-label="Mã bài" autocomplete="off"><button class="hm-btn">Tìm bài</button><p id="join-msg" role="status"></p></form></section>
+    <section class="hv-card"><h3>Rủ bạn làm chung</h3><p>Mã sẽ dùng: <b id="share-what"></b>. Muốn đổi thì chọn lại ở mục Ôn tập.</p><button id="btn-share" type="button" class="ed-btn w-full">Tạo mã rủ bạn làm chung</button><p id="share-msg" role="status" class="text-sm"></p></section>
+  </div>
+  <div class="hv-panel" data-panel="bank" hidden>
+    <section class="hv-card"><h3>Thêm đề mới</h3><p>Nhận file .docx hoặc .txt.</p><button id="btn-open-upload" class="ed-btn">Tải đề lên</button></section>
+    <section class="hv-card"><h3>Kiểm tra đáp án</h3><p>Đề đang chọn: <b id="bank-what"></b></p><button id="btn-review-bank" class="ed-btn">Mở bản rà soát</button></section>
+  </div>
+  <div class="hv-main" data-panel="study">
     <section class="hv-card">
-      <div class="hv-head"><h3><b>1</b>Môn học</h3><button id="btn-open-upload" class="ed-btn">+ Tải đề lên (.docx / .txt)</button></div>
+      <div class="hv-head"><h3><b>1</b>Môn học</h3></div>
       <div id="subject-tabs" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
       <div class="hv-src"><div><h1 id="banner-title"></h1><p id="banner-desc"></p><p id="banner-source"></p></div>
-      <button id="btn-review-bank" class="text-xs font-semibold text-blue-700 underline">Kiểm tra đáp án</button></div>
+      </div>
     </section>
     <section class="hv-card">
       <div class="hv-head"><h3><b>2</b>Phạm vi ôn tập</h3></div>
@@ -219,7 +242,7 @@
           </div>
     </section>
   </div>
-  <aside class="hv-side hv-card">
+  <aside class="hv-side hv-card" data-panel="study">
     <p id="sum-subject" class="font-bold break-words"></p>
     <p id="sum-scope" class="text-sm text-slate-500 break-words"></p>
     <span id="selected-count-pill" class="hv-count">0 câu hỏi</span>
@@ -228,8 +251,8 @@
     <label class="hv-check"><input id="opt-shuffle-q" type="checkbox"> Đảo thứ tự câu hỏi</label>
     <label class="hv-check"><input id="opt-shuffle-a" type="checkbox"> Đảo thứ tự đáp án</label>
     <button id="btn-start" class="hm-btn hv-start">Bắt đầu làm bài</button>
-    <button id="btn-share" type="button" class="ed-btn w-full">Tạo mã rủ bạn làm chung</button>
-    <p id="share-msg" role="status" class="text-sm"></p>
+    
+    
     <p class="text-xs text-slate-500">Mẹo: bấm nút cờ 🚩 để đánh dấu câu phân vân.</p>
   </aside>
 </div>
@@ -588,6 +611,9 @@
 
       document.getElementById('sum-subject').textContent = sub.title;
       document.getElementById('sum-scope').textContent = state.selectedScope === 'ALL' ? 'Tất cả các bài' : state.selectedScope;
+
+      document.getElementById('bank-what').textContent = sub.title;
+      document.getElementById('share-what').textContent = sub.title + ' (' + (state.selectedScope === 'ALL' ? 'tất cả các bài' : state.selectedScope) + ')';
 
       // Mode styling
       const me = document.getElementById('mode-exam');
@@ -1577,9 +1603,15 @@ document.getElementById('btn-parse-upload').addEventListener('click',()=>{
           images:(q.images||[]).filter(x=>/^data:image\/[a-z]+;base64,[\w+\/=]+$/.test(x))}));
         EXAM_DATA[id]={id,title:'Mã '+code,file:clean(exam.title),heading:clean(exam.title),desc:'Đề được chia sẻ bằng mã '+code+'. Chọn chế độ rồi bấm Bắt đầu.',defaultMinutes:45,questions};
         state.selectedSubject=id;state.selectedScope='ALL';renderSetup();
-        msg.textContent='Đã mở đề: '+exam.title;$('subject-tabs').scrollIntoView({behavior:'smooth',block:'center'});
+        msg.textContent='Đã mở đề: '+exam.title;showTab('study');$('subject-tabs').scrollIntoView({behavior:'smooth',block:'center'});
       }catch(e){msg.textContent=e.message;}
     }
+    function showTab(name){
+      document.querySelectorAll('.hv [data-panel]').forEach(el=>el.hidden=el.dataset.panel!==name);
+      document.querySelectorAll('.hv-menu [data-tab]').forEach(b=>b.dataset.tab===name?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+    }
+    document.querySelectorAll('.hv-menu [data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+    $('menu-history').addEventListener('click',()=>$('btn-history').click());
     $('join-form').addEventListener('submit',e=>{e.preventDefault();joinExam($('join-code').value);});
     $('btn-share').addEventListener('click',async()=>{
       const sub=EXAM_DATA[state.selectedSubject], btn=$('btn-share'), msg=$('share-msg');
