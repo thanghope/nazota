@@ -263,6 +263,35 @@ html.dark #upload-overlay{background:var(--bg)!important;color:var(--tx)!importa
 .hv-menu button{flex-direction:column;gap:3px;font-size:12px;padding:7px 2px}
 }
 @media(max-width:400px){#subject-tabs>button{font-size:13px;gap:7px;padding:8px}}
+/* Bảng màu sơn mài: chàm, son, nghệ, ngọc */
+:root{--cham:#35358f;--son:#c73e2c;--nghe:#e8a317;--ngoc:#0f7c70}
+html.dark{--bg:#141326;--card:#1d1c35;--soft:#292747;--line:#3b3963;--ac:#b4b2ff}
+html.dark #home-view,html.dark #home-view.fest{background:var(--bg)!important}
+html:not(.dark) #home-view:not(.fest){background:#f5f4fb}
+html #home-view:not(.fest) .hv-top{background:radial-gradient(circle at 92% -20%,var(--son) 0 110px,transparent 111px),radial-gradient(circle at 80% 125%,var(--nghe) 0 80px,transparent 81px),var(--cham)!important;color:#fff!important;border:0!important;border-radius:14px;box-shadow:none;padding:24px}
+html #home-view:not(.fest) .hv-top h2{color:#fff!important}
+html #home-view:not(.fest) .hv-top p{color:#e4e3ff!important}
+#subject-tabs>button[data-sub="toan"]{--c:#3b5bdb}#subject-tabs>button[data-sub="li"]{--c:#7048c8}
+#subject-tabs>button[data-sub="hoa"]{--c:#0f7c70}#subject-tabs>button[data-sub="sinh"]{--c:#4d7c1f}
+#subject-tabs>button[data-sub="anh"]{--c:#b83267}#subject-tabs>button[data-sub="tin"]{--c:#0b6fa4}
+#subject-tabs>button[data-sub="gdqpan"]{--c:#5f6b2d}#subject-tabs>button[data-sub="su"]{--c:#c73e2c}
+#subject-tabs>button[data-sub="dia"]{--c:#a85b12}#subject-tabs>button[data-sub="ktpl"]{--c:#8a5a00}
+#subject-tabs>button[data-sub="cn"]{--c:#536079}
+#home-view #subject-tabs>button[data-sub]{background:color-mix(in srgb,var(--c) 9%,transparent)!important;border-color:color-mix(in srgb,var(--c) 35%,transparent)!important}
+#home-view #subject-tabs>button[data-sub] .ic{width:36px;height:36px;padding:7px;border-radius:10px;background:var(--c);color:#fff}
+#home-view #subject-tabs>button[data-sub].border-blue-600{background:var(--c)!important;border-color:var(--c)!important;color:#fff!important}
+#home-view #subject-tabs>button.border-blue-600 .ic{background:#ffffff33}
+.hv-menu button[data-tab="study"]{--t:var(--cham)}.hv-menu button[data-tab="group"]{--t:var(--ngoc)}
+.hv-menu button[data-tab="bank"]{--t:#9a6500}#menu-history{--t:var(--son)}
+.hv-menu button .ic{color:var(--t)}
+html #home-view .hv-menu button[aria-current]{background:var(--t,var(--cham))!important;color:#fff!important}
+.hv-menu button[aria-current] .ic{color:#fff}
+#home-view .hv-head h3 b{color:#fff!important;background:var(--cham)!important}
+#home-view #scope-section .hv-head h3 b{background:var(--ngoc)!important}
+#home-view .hv-main>.hv-card:last-child .hv-head h3 b{background:var(--son)!important}
+#home-view .hv-side{border-top:5px solid var(--son)!important}
+html #home-view .hv-start{background:var(--son)!important;border-color:var(--son)!important;color:#fff!important;border-radius:10px}
+html.dark .hv-menu button:not([aria-current]) .ic{color:color-mix(in srgb,var(--t) 45%,#fff)}
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
