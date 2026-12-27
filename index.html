@@ -292,6 +292,57 @@ html #home-view .hv-menu button[aria-current]{background:var(--t,var(--cham))!im
 #home-view .hv-side{border-top:5px solid var(--son)!important}
 html #home-view .hv-start{background:var(--son)!important;border-color:var(--son)!important;color:#fff!important;border-radius:10px}
 html.dark .hv-menu button:not([aria-current]) .ic{color:color-mix(in srgb,var(--t) 45%,#fff)}
+/* Trang đăng nhập */
+#login-view .lg-card{max-width:900px;grid-template-columns:1fr 1.05fr;border-radius:18px;box-shadow:0 20px 50px -30px rgba(33,33,90,.45)}
+#login-view .lg-side{background:var(--cham);justify-content:center;gap:28px;padding:36px;border-bottom:8px solid var(--son)}
+#login-view .lg-side>div:first-child{font-size:26px;font-weight:800}
+#login-view .lg-photo img{width:230px;height:250px;border-radius:4px;border:10px solid #fff;border-bottom-width:34px;transform:rotate(-3deg);box-shadow:8px 10px 0 rgba(0,0,0,.22)}
+html #login-view .lg-photo p{margin-top:26px;background:var(--nghe)!important;color:#241a00!important;border-radius:8px}
+#login-view .lg-dots{display:none}
+#login-view h1{font-size:30px;font-weight:800}
+#login-view .lg-in{padding:14px;font-size:16px;border-radius:10px;margin-top:8px}
+#login-view .lg-in:focus{border-color:var(--cham);box-shadow:0 0 0 3px color-mix(in srgb,var(--cham) 25%,transparent)}
+html #login-view #btn-login{background:var(--son)!important;border-radius:10px;font-size:16px}
+html #login-view #btn-login:hover{filter:brightness(1.08)}
+#login-view .lg-contact{border-radius:10px;min-width:0}
+@media(max-width:700px){
+#login-view .lg-card{grid-template-columns:1fr;max-width:420px}
+#login-view .lg-side{padding:22px;gap:16px}
+#login-view .lg-side>div:first-child{font-size:21px}
+#login-view .lg-photo img{width:120px;height:128px;border-width:6px;border-bottom-width:18px}
+html #login-view .lg-photo p{margin-top:14px}
+}
+/* Trang chủ kiểu studio: menu dọc, khung chào thoáng, icon tròn */
+html:not(.dark) #home-view:not(.fest){background:#fff}
+html.dark #home-view,html.dark #home-view.fest{background:var(--bg)!important}
+html #home-view:not(.fest) .hv-top{flex-direction:column;justify-content:center;text-align:center;padding:36px 20px 30px;border-radius:24px;box-shadow:none;color:#22214a!important;background:radial-gradient(circle at 8% 0,#a9e4dc,transparent 45%),radial-gradient(circle at 95% 5%,#c9bdfa,transparent 48%),radial-gradient(circle at 55% 120%,#ffe3ad,transparent 55%),#f6f5ff!important}
+html.dark #home-view:not(.fest) .hv-top{color:#fff!important;background:radial-gradient(circle at 8% 0,#14534c,transparent 45%),radial-gradient(circle at 95% 5%,#443a8c,transparent 48%),radial-gradient(circle at 55% 120%,#6b4a12,transparent 55%),var(--card)!important}
+html #home-view:not(.fest) .hv-top h2{color:inherit!important;font-size:40px;line-height:1.25}
+html #home-view:not(.fest) .hv-top p{color:inherit!important;opacity:.8;font-size:16px}
+#home-view .hv-top .hello{flex:none}
+#home-view .hv-main,#home-view .hv-side{border-radius:22px;overflow:clip}
+#home-view .smart{border-radius:18px;overflow:hidden}
+#home-view #subject-tabs{display:flex;flex-wrap:wrap;gap:6px 4px}
+#subject-tabs>.col-span-full{width:100%;margin-bottom:8px}
+#subject-tabs>.col-span-full button{border-radius:999px;padding-left:18px;padding-right:18px}
+#home-view #subject-tabs>button[data-sub]{flex-direction:column;justify-content:flex-start;text-align:center;width:104px;gap:8px;padding:10px 4px;font-size:13px;background:transparent!important;border:2px solid transparent!important;border-radius:18px;color:inherit!important;box-shadow:none}
+#home-view #subject-tabs>button[data-sub] .ic{width:58px;height:58px;padding:14px;border-radius:50%}
+#home-view #subject-tabs>button[data-sub].border-blue-600{background:color-mix(in srgb,var(--c) 14%,transparent)!important;border-color:var(--c)!important}
+#home-view #subject-tabs>button.border-blue-600 .ic{background:var(--c)}
+#home-view #scope-grid>button,#home-view .mode-card{border-radius:16px}
+@media(min-width:861px){
+#home-view{padding-left:120px}
+#home-view .hv-menu{position:fixed;left:0;top:64px;bottom:0;width:96px;z-index:20;flex-direction:column;justify-content:flex-start;gap:8px;padding:16px 8px;border-width:0 1px 0 0;border-radius:0;overflow-y:auto}
+#home-view .hv-menu button{flex:none;flex-direction:column;gap:6px;font-size:12px;padding:12px 2px;border-radius:16px}
+#home-view .hv-menu button .ic{width:26px;height:26px}
+}
+@media(max-width:860px){
+html #home-view:not(.fest) .hv-top{padding:22px 14px}
+html #home-view:not(.fest) .hv-top h2{font-size:26px}
+#home-view #subject-tabs{justify-content:center}
+#home-view #subject-tabs>button[data-sub]{width:calc(33.333% - 4px)}
+#home-view #subject-tabs>button[data-sub] .ic{width:50px;height:50px;padding:12px}
+}
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
