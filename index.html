@@ -250,6 +250,19 @@ html.dark img{filter:none}
 html.dark ::-webkit-scrollbar-thumb{background:#43506a}
 html.dark ::-webkit-scrollbar-track{background:var(--bg)}
 html.dark #upload-overlay{background:var(--bg)!important;color:var(--tx)!important}
+/* Trang chủ: rộng, chữ to hơn, có icon */
+.ic{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hv{max-width:1320px;grid-template-columns:minmax(0,1fr) 360px;gap:20px}
+.hv-menu button{display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;padding:13px 12px}
+#subject-tabs>button{display:flex;align-items:center;gap:10px;text-align:left;min-height:62px;font-size:15px;padding:10px 14px}
+#scope-grid>button{min-height:64px}
+.hv-card{padding:24px}.hv-head h3{font-size:18px}.hv-top h2{font-size:32px}
+@media(max-width:860px){
+.hv{grid-template-columns:minmax(0,1fr);gap:14px}
+.hv-card{padding:16px}.hv-top h2{font-size:24px}
+.hv-menu button{flex-direction:column;gap:3px;font-size:12px;padding:7px 2px}
+}
+@media(max-width:400px){#subject-tabs>button{font-size:13px;gap:7px;padding:8px}}
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -316,10 +329,10 @@ html.dark #upload-overlay{background:var(--bg)!important;color:var(--tx)!importa
   </div>
   <button type="button" id="m-start" data-panel="study">Bắt đầu làm bài</button>
   <nav class="hv-menu" aria-label="Khu vực">
-    <button type="button" data-tab="study" aria-current="page">Ôn tập</button>
-    <button type="button" data-tab="group">Làm chung</button>
-    <button type="button" data-tab="bank">Kho đề</button>
-    <button type="button" id="menu-history">Lịch sử</button>
+    <button type="button" data-tab="study" aria-current="page"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg>Ôn tập</button>
+    <button type="button" data-tab="group"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM3 20c0-3.5 2.500-6 6-6s6 2.500 6 6M16 4.500a3.500 3.500 0 010 6.500M17.500 14.500c2.200.8 3.500 2.800 3.500 5.500"/></svg>Làm chung</button>
+    <button type="button" data-tab="bank"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5h6l2 2h10v12H3zM3 10h18"/></svg>Kho đề</button>
+    <button type="button" id="menu-history"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l4 2"/></svg>Lịch sử</button>
   </nav>
   <div class="hv-panel" data-panel="group" hidden>
     <section class="hv-card"><h3>Vào bài bằng mã</h3><p>Nhập mã 6 ký tự bạn bè hoặc thầy cô gửi.</p><form id="join-form" class="hv-join"><input id="join-code" maxlength="6" placeholder="VD: K7M2QP" aria-label="Mã bài" autocomplete="off"><button class="hm-btn">Tìm bài</button><p id="join-msg" role="status"></p></form></section>
@@ -755,6 +768,21 @@ html.dark #upload-overlay{background:var(--bg)!important;color:var(--tx)!importa
       selectExam('empty');
     }
 
+    const SUBJECT_ICONS = {
+      toan: 'M5 8h6M8 5v6M14 8h5M5 16l5 4M10 16l-5 4M14 16h5M14 20h5',
+      li: 'M13 3L5 14h6l-1 7 8-11h-6z',
+      hoa: 'M9 3h6M10 3v6L5 19q-1 2 1 2h12q2 0 1-2L14 9V3M8 15h8',
+      sinh: 'M5 19C4 9 11 4 20 4c0 10-6 16-15 15zM5 19L14 10',
+      anh: 'M4 5h16v11H10l-5 4v-4H4zM8 9h8M8 12h5',
+      tin: 'M4 5h16v11H4zM2 20h20M9 9l-2 2 2 2M15 9l2 2-2 2',
+      gdqpan: 'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z',
+      su: 'M3 9l9-5 9 5zM5 10v8M10 10v8M14 10v8M19 10v8M3 20h18',
+      dia: 'M12 21a9 9 0 100-18 9 9 0 000 18zM3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18',
+      ktpl: 'M12 4v16M7 20h10M5 7h14M5 7l-3 7q3 3 6 0zM19 7l-3 7q3 3 6 0z',
+      cn: 'M12 9a3 3 0 100 6 3 3 0 000-6zM12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3'
+    };
+    const subjectIcon = k => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${SUBJECT_ICONS[k] || ''}"/></svg>`;
+
     function renderTabs() {
       const cur = EXAM_DATA[state.selectedSubject];
       if (!cur.subject) Object.assign(cur, { subject: viewSubject || SUBJECTS[0], grade: viewGrade || '12' });
@@ -765,7 +793,7 @@ html.dark #upload-overlay{background:var(--bg)!important;color:var(--tx)!importa
       const el = document.getElementById('subject-tabs');
       el.innerHTML =
         `<div class="col-span-full flex gap-2">${['10', '11', '12'].map(g => btn(`data-grade="${g}"`, g === viewGrade, 'Lớp ' + g)).join('')}</div>` +
-        SUBJECTS.map(k => btn(`data-sub="${k}"`, k === viewSubject, `${escapeHtml(SUBJECT_NAMES[k])} <span class="font-medium opacity-75">(${examsOf(k).length} đề)</span>`)).join('') +
+        SUBJECTS.map(k => btn(`data-sub="${k}"`, k === viewSubject, `${subjectIcon(k)}<span>${escapeHtml(SUBJECT_NAMES[k])} <span class="font-medium opacity-75">(${examsOf(k).length} đề)</span></span>`)).join('') +
         `<div class="col-span-full flex flex-wrap gap-2 pt-1">${list.length
           ? list.map(e => btn(`data-exam="${e.id}"`, e.id === cur.id, `${escapeHtml(e.title)} · ${e.questions.length} câu`)).join('')
           : '<p class="text-sm text-slate-500">Chưa có đề cho môn này. Bấm tải đề lên để thêm.</p>'}</div>`;
