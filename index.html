@@ -1308,8 +1308,11 @@ document.getElementById('btn-parse-upload').addEventListener('click',()=>{
 });
 
 
-    const AUTH_URL='https://script.google.com/macros/s/AKfycbwt8HmGiKZYwkxvy-hsitBfFHgjSMq81R2aiwImbo6UF7cwzjvXee8ihCLn_yLisiteUw/exec';
-    const SESSION='nazota12_session', $=id=>document.getElementById(id);
+    const AUTH_URL='https://script.google.com/macros/s/AKfycbxmqXxMRh85YBllL33FT8MBY0NJ-pvpUZ2YcPY6ALlhBuyHjrJh9IL7sVboLWjz0sgh/exec';
+    const SESSION='nazota12_session2', $=id=>document.getElementById(id);
+    let device='';
+    try{device=localStorage.getItem('nazota12_device')||'';}catch(x){}
+    if(!device){device=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);try{localStorage.setItem('nazota12_device',device)}catch(x){}}
     function show(user){
       $('login-view').classList.toggle('hidden',!!user);
       ['home-navbar','home-view'].forEach(i=>$(i).classList.toggle('hidden',!user));
@@ -1325,11 +1328,11 @@ document.getElementById('btn-parse-upload').addEventListener('click',()=>{
       if(!username||!password){err.textContent='Nhập đủ tên đăng nhập và mật khẩu.';return;}
       err.textContent='';btn.disabled=true;mood('loading','Đợi tui kiểm tra xíu…');
       try{
-        const res=await fetch(AUTH_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'login',username,password}),signal:AbortSignal.timeout(20000)}).catch(()=>{throw new Error('Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.')});
+        const res=await fetch(AUTH_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'login',username,password,device}),signal:AbortSignal.timeout(20000)}).catch(()=>{throw new Error('Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.')});
         const data=await res.json().catch(()=>null);
         if(!data||typeof data.ok!=='boolean')throw new Error('Máy chủ chưa hỗ trợ đăng nhập. Cần cập nhật Code.gs và triển khai lại.');
         if(!data.ok)throw new Error(data.message||'Sai tên đăng nhập hoặc mật khẩu.');
-        const user={name:String(data.name||username),expires:Date.now()+7*864e5};
+        const user={user:username,name:String(data.name||username),expires:Date.now()+7*864e5};
         try{localStorage.setItem(SESSION,JSON.stringify(user))}catch(x){}
         $('login-form').reset();show(user);
       }catch(x){err.textContent=x.message;mood('cry','Huhu, chưa vào được.');}
@@ -1342,7 +1345,11 @@ document.getElementById('btn-parse-upload').addEventListener('click',()=>{
     }));
     document.querySelectorAll('[data-cat]').forEach(i=>i.src=CAT_IMGS[i.dataset.cat]);
     let saved=null;try{saved=JSON.parse(localStorage.getItem(SESSION))}catch(x){}
-    show(saved&&saved.expires>Date.now()?saved:null);
+    const valid=saved&&saved.expires>Date.now();
+    show(valid?saved:null);
+    // tài khoản bị mở khóa hoặc chuyển sang máy khác thì đăng xuất
+    if(valid)fetch(AUTH_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'check',username:saved.user,device})})
+      .then(r=>r.json()).then(r=>{if(r.ok===false&&!r.message){localStorage.removeItem(SESSION);location.reload();}}).catch(()=>{});
   </script>
 
   <!-- Cute Cat Floating Toast -->
