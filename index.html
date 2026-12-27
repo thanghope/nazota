@@ -370,7 +370,7 @@ html.dark ::-webkit-scrollbar-track{background:var(--bg)}
     <p id="sum-scope" class="text-sm text-slate-500 break-words"></p>
     <span id="selected-count-pill" class="hv-count">0 câu hỏi</span>
     <label class="hv-field">Họ và tên thí sinh<input id="student-name" type="text" placeholder="VD: Nguyễn Văn A" class="ed-in"></label>
-    <label class="hv-field">Thời gian<select id="opt-time" class="ed-in"><option value="15">15 phút</option><option value="30">30 phút</option><option value="45" selected>45 phút</option><option value="60">60 phút</option><option value="0">Không giới hạn</option></select></label>
+   <label class="hv-field">Thời gian<select id="opt-time" class="ed-in" onchange="const c=document.getElementById('opt-time-custom');c.classList.toggle('hidden',this.value!=='custom');if(this.value==='custom')c.focus();"><option value="15">15 phút</option><option value="30">30 phút</option><option value="45" selected>45 phút</option><option value="60">60 phút</option><option value="0">Không giới hạn</option><option value="custom">Tự nhập...</option></select><input id="opt-time-custom" type="number" min="1" max="300" placeholder="Nhập số phút (VD: 90)" class="ed-in hidden" style="margin-top:6px"></label>
     <label class="hv-check"><input id="opt-shuffle-q" type="checkbox"> Đảo thứ tự câu hỏi</label>
     <label class="hv-check"><input id="opt-shuffle-a" type="checkbox"> Đảo thứ tự đáp án</label>
     <button id="btn-start" class="hm-btn hv-start">Bắt đầu làm bài</button>
@@ -869,7 +869,7 @@ html.dark ::-webkit-scrollbar-track{background:var(--bg)}
       try { localStorage.setItem('azota12_name', state.studentName); } catch (e) {}
       state.shuffleQ = document.getElementById('opt-shuffle-q').checked;
       state.shuffleA = document.getElementById('opt-shuffle-a').checked;
-      state.minutes = Number(document.getElementById('opt-time').value);
+      state.minutes = document.getElementById('opt-time').value === 'custom' ? Math.max(0, Number(document.getElementById('opt-time-custom').value) || 0) : Number(document.getElementById('opt-time').value);
 
       const sub = EXAM_DATA[state.selectedSubject];
       const baseList = customSubset
