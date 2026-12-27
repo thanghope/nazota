@@ -1618,9 +1618,14 @@ function openAnswerReview(questions, context) {
   reviewContext={questions:cloneExamData(questions),...context};
   document.getElementById('review-name').value=context.kind==='bank'?EXAM_DATA[context.subject].title:String(context.name).replace(/\.(docx|txt|md)$/i,'');
   renderAnswerReview();
-  pick.hidden=context.kind==='bank';
-gradePick.hidden=pick.hidden;
-if(!pick.hidden){pick.value=viewSubject||SUBJECTS[0];gradePick.value=viewGrade||'12';}
+  const isUploaded = context.kind === 'bank' && EXAM_DATA[context.subject]?.uploaded;
+  pick.hidden = context.kind === 'bank' && !isUploaded;
+  gradePick.hidden = pick.hidden;
+  if (!pick.hidden) {
+    const cur = context.kind === 'bank' ? EXAM_DATA[context.subject] : null;
+    pick.value = cur?.subject || viewSubject || SUBJECTS[0];
+    gradePick.value = cur?.grade || viewGrade || '12';
+  }
   document.getElementById('review-overlay').classList.remove('hidden');
   document.getElementById('review-overlay').scrollTop=0;
 }
@@ -1731,12 +1736,22 @@ document.getElementById('review-save').addEventListener('click',()=>{
   if(!reviewContext) return;
   const ctx=reviewContext;
   const name=document.getElementById('review-name').value.trim();
-  if(ctx.kind==='bank') {
-    const sub=EXAM_DATA[ctx.subject];
-    sub.questions=ctx.questions;
-    if(name && name!==sub.title) { sub.title=sub.heading=name; try { localStorage.setItem('nazota12_title_'+ctx.subject,name); } catch(e) {} }
-    if(sub.uploaded) saveExam(sub); else try { localStorage.setItem('nazota12_bank_'+ctx.subject,JSON.stringify(ctx.questions)); } catch(e) { alert('Trình duyệt không đủ chỗ để lưu, thay đổi sẽ mất khi tải lại trang.'); }
-  } else {
+  if (ctx.kind === 'bank') {
+    const sub = EXAM_DATA[ctx.subject];
+    sub.questions = ctx.questions;
+    if (name && name !== sub.title) {
+      sub.title = sub.heading = name;
+      try { localStorage.setItem('nazota12_title_' + ctx.subject, name); } catch (e) {}
+    }
+    if (sub.uploaded) {
+      sub.subject = document.getElementById('review-subject').value;
+      sub.grade = document.getElementById('review-grade').value;
+      shownExam = null;
+      saveExam(sub);
+    } else {
+      try { localStorage.setItem('nazota12_bank_' + ctx.subject, JSON.stringify(ctx.questions)); } catch (e) { alert('Trình duyệt không đủ chỗ để lưu, thay đổi sẽ mất khi tải lại trang.'); }
+    }
+  }else {
     const k=document.getElementById('review-subject').value, id='up_'+Date.now();
 const label=name||String(ctx.name).replace(/\.(docx|txt|md)$/i,'');
 EXAM_DATA[id]={id,subject:k,grade:document.getElementById('review-grade').value,uploaded:true,title:label,heading:label,file:String(ctx.name),desc:'Đề tự tải lên.',defaultMinutes:45,questions:ctx.questions};
