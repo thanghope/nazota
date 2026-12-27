@@ -40,6 +40,12 @@
     .step>b{width:32px;height:32px;border-radius:8px;background:#f1f0fd;color:#5243d0;display:grid;place-items:center}
     .ex{margin-top:6px;padding:8px 10px;background:#f5f6fb;border-radius:8px;line-height:1.8}
     .ex u{text-underline-offset:3px}.red{color:#d11f2f}
+    .ed-card{background:#fff;border:1px solid #e2e4ee;border-radius:12px;padding:20px;scroll-margin-top:16px}
+    .ed-in{width:100%;border:1px solid #d5d8e5;border-radius:8px;padding:9px 12px;font-size:14px;background:#fff;font-weight:400}
+    .ed-btn{border:1px solid #d5d8e5;background:#fff;border-radius:8px;padding:8px 14px;font-size:14px;font-weight:600}
+    .ed-num{position:relative;height:42px;border:1px solid #e2e4ee;border-radius:8px;font-weight:700}
+    .ed-num.bad{background:#fff9ed;border-color:#f0cf8a}
+    .ed-num.bad::after{content:'!';position:absolute;top:-6px;right:-4px;width:16px;height:16px;border-radius:50%;background:#c97a10;color:#fff;font-size:11px;line-height:16px}
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -304,21 +310,24 @@
     </div>
   </div>
 
-  <div id="review-overlay" class="hidden fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-3" role="dialog" aria-modal="true" aria-labelledby="review-title">
-    <div class="bg-white rounded-2xl w-full max-w-3xl max-h-[90vh] flex flex-col shadow-xl">
-      <div class="p-4 border-b flex justify-between items-center gap-3">
-        <h3 id="review-title" class="font-bold text-lg">Kiểm tra đáp án</h3>
-        <button id="review-close" class="rounded-lg bg-slate-100 px-3 py-1 font-bold" aria-label="Đóng">✕</button>
-      </div>
-      <div id="review-list" class="overflow-y-auto p-4 space-y-3 text-sm"></div>
-      <div class="p-4 border-t flex flex-wrap items-center justify-between gap-3">
-        <p id="review-status" class="text-xs text-slate-600"></p>
-        <button id="review-save" class="bg-blue-600 text-white font-bold rounded-xl px-4 py-2">Lưu và dùng</button>
-      </div>
-    </div>
+  <div id="review-overlay" class="hidden fixed inset-0 z-50 overflow-y-auto" style="background:#f5f6fb">
+<div class="max-w-6xl mx-auto px-4 py-6">
+  <div class="flex flex-wrap justify-between items-start gap-3 mb-4">
+    <div><h2 id="review-title" class="text-3xl font-bold">Tạo và rà soát đề</h2><p class="text-slate-500 mt-1">Chọn đáp án cho từng câu. Dấu ! là câu còn thiếu nội dung hoặc đáp án.</p></div>
+    <div class="flex gap-2"><button id="review-export" class="ed-btn">Xuất đề (.docx)</button><button id="review-close" class="ed-btn">Đóng</button></div>
   </div>
+  <div class="ed-card mb-4"><label class="text-sm font-semibold">Tên đề<input id="review-name" class="ed-in mt-1"></label><p id="review-status" class="text-sm mt-2"></p></div>
+  <div class="grid lg:grid-cols-[minmax(0,1fr)_300px] gap-4 items-start">
+    <div id="review-list" class="space-y-4 order-2 lg:order-1"></div>
+    <aside class="ed-card order-1 lg:order-2 lg:sticky lg:top-4">
+      <h3 class="font-bold">Danh sách câu</h3><p class="text-xs text-slate-500 mb-3">Bấm số để đến câu cần sửa.</p>
+      <div id="review-nav" class="grid grid-cols-5 gap-2 max-h-52 lg:max-h-[60vh] overflow-y-auto pt-2 pr-1"></div>
+      <button id="review-save" class="w-full mt-4 bg-blue-600 text-white font-bold rounded-xl py-3">Lưu và dùng</button>
+    </aside>
+  </div>
+</div></div>
 
-  <!-- Upload Custom Exam Modal -->
+<!-- Upload Custom Exam Modal -->
 <div id="upload-overlay" class="hidden fixed inset-0 z-40 overflow-y-auto" style="background:#f5f6fb">
 <div class="max-w-5xl mx-auto px-4 py-6">
   <div class="flex justify-between items-start gap-3 mb-5">
@@ -1122,6 +1131,78 @@ function parseExamParagraphs(paragraphs, titleName = 'Đề tải lên') {
 }
 if (typeof module !== 'undefined' && module.exports) module.exports = {parseExamParagraphs};
 
+// Ghép luồng "Equation Native" từ tệp OLE nhúng (dữ liệu có thể nằm rời rạc)
+function oleStream(f, wanted) {
+  const v=new DataView(f.buffer,f.byteOffset,f.byteLength), u32=o=>v.getUint32(o,true), size=1<<v.getUint16(30,true), at=n=>(n+1)*size;
+  const fat=[];
+  for(let i=0;i<109&&i<u32(44);i++) for(let k=0,s=at(u32(76+i*4));k<size;k+=4) fat.push(u32(s+k));
+  const chain=(n,table)=>{const out=[]; while(n<0xFFFFFFFA&&out.length<=table.length){out.push(n);n=table[n];} return out;};
+  const gather=ids=>{const out=[]; for(const [o,len] of ids) for(let k=0;k<len;k++) out.push(f[o+k]); return out;};
+  const big=n=>gather(chain(n,fat).map(s=>[at(s),size]));
+  const dir=Uint8Array.from(big(u32(48))), dv=new DataView(dir.buffer);
+  for(let e=0;e+128<=dir.length;e+=128) {
+    let name=''; for(let k=0;k<dv.getUint16(e+64,true)-2;k+=2) name+=String.fromCharCode(dv.getUint16(e+k,true));
+    if(name!==wanted) continue;
+    const start=dv.getUint32(e+116,true), len=dv.getUint32(e+120,true);
+    if(len>=4096) return Uint8Array.from(big(start).slice(0,len));
+    const mf=Uint8Array.from(big(u32(60))), mv=new DataView(mf.buffer), mini=[];
+    for(let k=0;k<mf.length;k+=4) mini.push(mv.getUint32(k,true));
+    const root=chain(dv.getUint32(116,true),fat);
+    return Uint8Array.from(gather(chain(start,mini).map(s=>[at(root[Math.floor(s*64/size)])+(s*64)%size,64])).slice(0,len));
+  }
+  return null;
+}
+// Đọc công thức MathType (MTEF 5) nhúng trong Word thành chữ Unicode
+function mathTypeText(file) {
+  let b=null; try { b=oleStream(file,'Equation Native'); } catch(e) {}
+  if(!b||b[28]!==5) return '';
+  let p=28;
+  const u8=()=>{if(p>=b.length) throw 0; return b[p++];}, u16=()=>u8()|(u8()<<8);
+  const str=()=>{while(u8());}, uint=()=>{if(u8()===255) u16();};
+  const nudge=o=>{if(o&8){const x=u8(),y=u8(); if(x===128&&y===128) p+=4;}};
+  const dims=()=>{let n=u8(),half=false,cur=0; const nib=()=>{if(!half){cur=u8();half=true;return cur>>4;}half=false;return cur&15;}; while(n-->0){nib(); while(nib()!==15);}};
+  const map=(s,from,to)=>Array.from(s).every(c=>from.includes(c))?Array.from(s,c=>Array.from(to)[from.indexOf(c)]).join(''):null;
+  const sub=s=>s?map(s,'0123456789+-=()aenx','₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎ₐₑₙₓ')??'_('+s+')':'';
+  const sup=s=>s?/^[o°]$/.test(s)?'°':/^[′'"″]+$/.test(s)?s:map(s,'0123456789+-−=()n','⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁻⁼⁽⁾ⁿ')??'^('+s+')':'';
+  const list=()=>{const out=[]; for(let r;(r=record())!==null;) if(r) out.push(r); return out;};
+  const join=a=>a.map(r=>r.t).join('');
+  function record() {
+    const type=u8();
+    if(type===0) return null;
+    if(type>=10&&type<=14) return 0;
+    if(type===9){const s=u8(); p+=s===101?2:s===100?3:1; return 0;}
+    if(type===8){uint();u8();return 0;}
+    if(type===15){uint();return 0;}
+    if(type===16){const o=u8(); p+=o&1?8:6; if(o&4) str(); return 0;}
+    if(type===17){uint();str();return 0;}
+    if(type===19){str();return 0;}
+    if(type===18){u8();dims();dims(); for(let n=u8();n>0;n--) if(u8()) u8(); return 0;}
+    if(type===7){p+=u8()*3;return 0;}
+    if(type>=100){let n=u8(); if(n===255)n=u16(); p+=n; return 0;}
+    const o=u8(); nudge(o);
+    if(type===2){u8(); let c=0; if(!(o&32)) c=u16(); if(o&4){const v=u8(); if(!c)c=v;} if(o&16) p+=2; if(o&1) list();
+      return {t:c>=0xE000&&c<=0xF8FF?'':c===0x2212?'-':String.fromCharCode(c)};}
+    if(type===6){u8();return 0;}
+    if(type===1){if(o&4)p+=2; if(o&2) record(); return {line:true,t:o&1?'':join(list())};}
+    if(type===4){u8();u8(); if(o&2) record(); return {line:true,t:list().map(r=>r.t).join('; ')};}
+    if(type===5){p+=3; const r=u8(),c=u8(); p+=Math.ceil((r+1)/4)+Math.ceil((c+1)/4); return {line:true,t:list().map(x=>x.t).join(' ')};}
+    if(type===3){
+      const sel=u8(); if(u8()&128) u8(); u8();
+      const kids=list(), s=kids.filter(k=>k.line).map(k=>k.t), ch=join(kids.filter(k=>!k.line)), a=s[0]||'', c=s[1]||'';
+      if(sel===27||sel===28||sel===29) return {t:sub(a)+sup(c)};
+      if(sel===11) return {t:'('+a+')/('+c+')'};
+      if(sel===10) return {t:(c?sup(c):'')+'√('+a+')'};
+      const f=[['⟨','⟩'],['(',')'],['{','}'],['[',']'],['|','|']][sel];
+      if(f) return {t:f[0]+a+f[1]};
+      if(sel===14||sel===23) { const lab=s.filter(Boolean).join(', '); return {t:' '+(ch||'→')+(lab?'('+lab+')':'')+' '}; }
+      return {t:s.join('')+ch};
+    }
+    throw 0;
+  }
+  try { p+=5; str(); u8(); const out=[]; while(p<b.length){const r=record(); if(r===null) break; if(r) out.push(r);} return join(out).trim(); }
+  catch(e) { return ''; }
+}
+
 // Read ordinary Word ZIP packages using the browser's built-in decompressor.
 async function readWordParagraphs(file) {
   const bytes=new Uint8Array(await file.arrayBuffer()), view=new DataView(bytes.buffer);
@@ -1171,6 +1252,15 @@ async function readWordParagraphs(file) {
       images.set(attr(r,'Id'),'data:'+mime+';base64,'+btoa(binary));
     }
   }
+  const equations=new Map();
+  if(entries.has('word/_rels/document.xml.rels')) {
+    const rel=xml(decoder.decode(await read('word/_rels/document.xml.rels')));
+    for(const r of all(rel,'Relationship')) {
+      if(!attr(r,'Type').endsWith('/oleObject') || attr(r,'TargetMode')==='External') continue;
+      const path=new URL(attr(r,'Target'),'https://local.invalid/word/').pathname.slice(1);
+      if(entries.has(path)) equations.set(attr(r,'Id'),mathTypeText(await read(path)));
+    }
+  }
   return all(doc,'p').map(p=>{
     const runs=[];
     for(const r of Array.from(p.getElementsByTagName('*')).filter(x=>x.localName==='r')) {
@@ -1182,6 +1272,7 @@ async function readWordParagraphs(file) {
         if(x.localName==='t') t+=x.textContent;
         else if(x.localName==='tab') t+='\t';
         else if(x.localName==='br') t+='\n';
+        else if(x.localName==='OLEObject') t+=equations.get(attr(x,'id')) || '[công thức chưa đọc được]';
       }
       if(t) runs.push({t,mark});
     }
@@ -1202,40 +1293,106 @@ let reviewContext=null;
 
 function openAnswerReview(questions, context) {
   reviewContext={questions:cloneExamData(questions),...context};
-  document.getElementById('review-title').textContent=context.kind==='bank'?'Kiểm tra đáp án ngân hàng':'Kiểm tra đề tải lên';
+  document.getElementById('review-name').value=context.kind==='bank'?EXAM_DATA[context.subject].title:String(context.name).replace(/\.(docx|txt|md)$/i,'');
   renderAnswerReview();
   document.getElementById('review-overlay').classList.remove('hidden');
+  document.getElementById('review-overlay').scrollTop=0;
 }
+const LETTERS=['A','B','C','D','E'];
+const isBad=q=>!readyQuestion(q)||!String(q.q).trim()||(q.type==='mcq'&&Object.values(q.opts).some(v=>!String(v).trim()));
 function renderAnswerReview() {
-  const qs=reviewContext.questions;
   const root=document.getElementById('review-list');
-  root.innerHTML=qs.map((q,i)=>{
-    let controls='';
-    if(q.type==='mcq') {
-      controls='<label>Đáp án <select data-review="'+i+'" class="border rounded-lg p-2 ml-2"><option value="">Chưa có</option>'+
-        Object.keys(q.opts).map(k=>'<option value="'+k+'" '+(q.ans===k?'selected':'')+'>'+k+' · '+escapeHtml(q.opts[k])+'</option>').join('')+'</select></label>';
-    } else if(q.type==='tf') {
-      controls=q.items.map((it,j)=>'<div class="flex flex-wrap items-center gap-2 mt-2"><span>'+escapeHtml(it.label)+') '+escapeHtml(it.text)+'</span><select data-review="'+i+'" data-item="'+j+'" class="border rounded-lg p-1"><option value="">Chưa có</option><option value="true" '+(it.ans===true?'selected':'')+'>Đúng</option><option value="false" '+(it.ans===false?'selected':'')+'>Sai</option></select></div>').join('');
-    } else {
-      controls='<label>Đáp án <input data-review="'+i+'" class="border rounded-lg p-2 ml-2" value="'+escapeHtml(q.ans??'')+'"></label>';
-    }
-    return '<details class="border rounded-xl p-3" '+(!readyQuestion(q)?'open':'')+'><summary class="cursor-pointer font-semibold">Câu '+(i+1)+' · '+(readyQuestion(q)?'Có đáp án':'Cần đáp án')+' · '+escapeHtml(q.q.slice(0,95))+'</summary><p class="my-2 whitespace-pre-line">'+escapeHtml(q.q)+'</p>'+
-      (q.keySource?'<p class="text-xs text-slate-600">Đáp án: '+escapeHtml(q.keySource)+'</p>':'')+
-      (q.images||[]).map(src=>'<img class="max-w-full max-h-64 object-contain my-2" src="'+escapeHtml(src)+'" alt="Hình của câu hỏi">').join('')+
-      (q.type==='mcq'?Object.entries(q.opts).map(([k,v])=>'<div>'+k+'. '+escapeHtml(v)+'</div>').join(''):'')+
-      '<div class="mt-3">'+controls+'</div></details>';
+  const x=(i,j,act)=>'<button class="text-slate-500 px-2 text-xl" data-act="'+act+'" data-i="'+i+'" data-j="'+j+'" aria-label="Xóa">×</button>';
+  root.innerHTML=reviewContext.questions.map((q,i)=>{
+    const at=' data-i="'+i+'"';
+    let body='';
+    if(q.type==='mcq') body=Object.entries(q.opts).map(([k,v])=>'<div class="flex items-center gap-2 mt-2"><input type="radio" name="r'+i+'"'+at+' data-f="ans" value="'+k+'" '+(q.ans===k?'checked':'')+' aria-label="Đáp án '+k+'"><b class="text-blue-700">'+k+'.</b><input class="ed-in"'+at+' data-f="opt" data-j="'+k+'" value="'+escapeHtml(v)+'">'+x(i,k,'delopt')+'</div>').join('');
+    else if(q.type==='tf') body=q.items.map((it,j)=>'<div class="flex items-center gap-2 mt-2"><b class="text-blue-700">'+escapeHtml(it.label)+')</b><input class="ed-in"'+at+' data-f="item" data-j="'+j+'" value="'+escapeHtml(it.text)+'"><select class="ed-in" style="width:110px"'+at+' data-f="tf" data-j="'+j+'"><option value="">Chưa có</option><option value="true" '+(it.ans===true?'selected':'')+'>Đúng</option><option value="false" '+(it.ans===false?'selected':'')+'>Sai</option></select>'+x(i,j,'delitem')+'</div>').join('');
+    else body='<label class="block mt-3 text-sm font-semibold">Đáp án<input class="ed-in mt-1"'+at+' data-f="ans" value="'+escapeHtml(q.ans??'')+'"></label>';
+    return '<article id="ed-'+i+'" class="ed-card"><div class="flex justify-between items-center mb-3"><h3 class="font-bold text-lg">Câu '+(i+1)+'</h3><button class="text-sm text-red-600" data-act="delq"'+at+'>Xóa câu</button></div>'+
+      '<label class="block text-sm font-semibold">Loại câu hỏi<select class="ed-in mt-1"'+at+' data-f="type">'+[['mcq','Trắc nghiệm'],['tf','Đúng / Sai'],['short','Trả lời ngắn']].map(([v,t])=>'<option value="'+v+'" '+(q.type===v?'selected':'')+'>'+t+'</option>').join('')+'</select></label>'+
+      '<label class="block text-sm font-semibold mt-3">Nội dung câu hỏi<textarea rows="3" class="ed-in mt-1"'+at+' data-f="q">'+escapeHtml(q.q)+'</textarea></label>'+
+      (q.images||[]).map(src=>'<img class="max-w-full max-h-64 my-2" src="'+escapeHtml(src)+'" alt="Hình của câu hỏi">').join('')+body+
+      (q.type!=='short'?'<button class="mt-3 text-sm font-semibold text-blue-700" data-act="add"'+at+'>+ Thêm phương án</button>':'')+'</article>';
   }).join('');
-  root.querySelectorAll('[data-review]').forEach(el=>el.addEventListener('input',()=>{
-    const q=qs[Number(el.dataset.review)];
-    if(el.dataset.item!==undefined) q.items[Number(el.dataset.item)].ans=el.value===''?null:el.value==='true';
-    else q.ans=el.value||null;
-    updateReviewCount();
-  }));
   updateReviewCount();
 }
+document.getElementById('review-list').addEventListener('input',e=>{
+  const el=e.target, f=el.dataset.f; if(!f) return;
+  const q=reviewContext.questions[el.dataset.i], j=el.dataset.j;
+  if(f==='q') q.q=el.value;
+  else if(f==='ans') q.ans=el.value||null;
+  else if(f==='opt') q.opts[j]=el.value;
+  else if(f==='item') q.items[j].text=el.value;
+  else if(f==='tf') q.items[j].ans=el.value===''?null:el.value==='true';
+  else { q.type=el.value; q.ans=null; q.opts=q.opts||{}; q.items=q.items||[];
+    if(q.type==='mcq'&&!Object.keys(q.opts).length) q.opts={A:'',B:'',C:'',D:''};
+    if(q.type==='tf'&&!q.items.length) q.items=['a','b','c','d'].map(l=>({label:l,text:'',ans:null}));
+    return renderAnswerReview(); }
+  updateReviewCount();
+});
+document.getElementById('review-list').addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]'); if(!b) return;
+  const qs=reviewContext.questions, q=qs[b.dataset.i], act=b.dataset.act, j=b.dataset.j;
+  if(act==='delq') { if(!confirm('Xóa câu này?')) return; qs.splice(b.dataset.i,1); }
+  if(act==='delopt'||(act==='add'&&q.type==='mcq')) {
+    const vals=Object.entries(q.opts); let ans=vals.findIndex(([k])=>k===q.ans);
+    if(act==='delopt') { const n=vals.findIndex(([k])=>k===j); vals.splice(n,1); ans=ans===n?-1:ans>n?ans-1:ans; }
+    else if(vals.length<5) vals.push(['','']);
+    q.opts=Object.fromEntries(vals.map(([,v],n)=>[LETTERS[n],v])); q.ans=LETTERS[ans]||null;
+  }
+  if(act==='delitem'||(act==='add'&&q.type==='tf')) {
+    if(act==='delitem') q.items.splice(j,1); else if(q.items.length<5) q.items.push({text:'',ans:null});
+    q.items.forEach((it,n)=>it.label='abcde'[n]);
+  }
+  renderAnswerReview();
+});
+document.getElementById('review-nav').addEventListener('click',e=>{const i=e.target.dataset.go; if(i!==undefined) document.getElementById('ed-'+i).scrollIntoView();});
+
+// Xuất đề ra .docx theo đúng mẫu mà trình nhập đề đọc lại được
+function examLines(name,qs) {
+  const out=[{t:name,b:true}]; let lesson='', type='';
+  const heads={mcq:'PHẦN I. Trắc nghiệm nhiều lựa chọn',tf:'PHẦN II. Trắc nghiệm đúng sai',short:'PHẦN III. Trắc nghiệm trả lời ngắn'};
+  qs.forEach((q,i)=>{
+    if(q.lesson&&q.lesson!==lesson&&/^bài\s*\d+/i.test(q.lesson)) { lesson=q.lesson; type=''; out.push({t:lesson,b:true}); }
+    if(q.type!==type) { type=q.type; out.push({t:heads[type],b:true}); }
+    out.push({t:'Câu '+(i+1)+'. '+String(q.q).replace(/\s*\n\s*/g,' ')});
+    if(q.type==='mcq') Object.entries(q.opts).forEach(([k,v])=>out.push({t:(q.ans===k?'*':'')+k+'. '+v,key:q.ans===k}));
+    else if(q.type==='tf') { q.items.forEach(it=>out.push({t:(it.ans?'*':'')+it.label+') '+it.text,key:!!it.ans}));
+      if(q.items.every(it=>typeof it.ans==='boolean')) out.push({t:'Đáp án: '+q.items.map(it=>it.ans?'Đ':'S').join(' ')}); }
+    else out.push({t:'Đáp án: '+(q.ans??'')});
+  });
+  return out;
+}
+function makeDocx(lines) {
+  const enc=new TextEncoder(), xml=t=>String(t).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const head='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const files=[
+    ['[Content_Types].xml',head+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'],
+    ['_rels/.rels',head+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],
+    ['word/document.xml',head+'<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+lines.map(l=>'<w:p><w:r><w:rPr>'+(l.b?'<w:b/>':'')+(l.key?'<w:color w:val="FF0000"/><w:u w:val="single"/>':'')+'</w:rPr><w:t xml:space="preserve">'+xml(l.t)+'</w:t></w:r></w:p>').join('')+'</w:body></w:document>']];
+  const crc=d=>{let c=~0;for(const b of d){c^=b;for(let k=0;k<8;k++)c=(c>>>1)^(0xEDB88320&-(c&1));}return ~c>>>0;};
+  const le=a=>{const o=[];a.forEach(([v,n])=>{for(let k=0;k<n;k++)o.push((v>>>(8*k))&255);});return new Uint8Array(o);};
+  const body=[], dir=[]; let off=0, dlen=0;
+  for(const [n,t] of files) {
+    const name=enc.encode(n), data=enc.encode(t), m=[[20,2],[0x800,2],[0,2],[0,4],[crc(data),4],[data.length,4],[data.length,4],[name.length,2],[0,2]];
+    body.push(le([[0x04034b50,4],...m]),name,data);
+    const c=le([[0x02014b50,4],[20,2],...m,[0,2],[0,2],[0,2],[0,4],[off,4]]);
+    dir.push(c,name); dlen+=c.length+name.length; off+=30+name.length+data.length;
+  }
+  return new Blob([...body,...dir,le([[0x06054b50,4],[0,4],[3,2],[3,2],[dlen,4],[off,4],[0,2]])],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+}
+document.getElementById('review-export').addEventListener('click',()=>{
+  const name=document.getElementById('review-name').value.trim()||'De-on-tap';
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(makeDocx(examLines(name,reviewContext.questions)));
+  a.download=name.replace(/[\\/:*?"<>|]/g,'-')+'.docx'; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+});
 function updateReviewCount() {
   const qs=reviewContext.questions, ready=qs.filter(readyQuestion).length;
-  document.getElementById('review-status').textContent=ready+' / '+qs.length+' câu có đáp án. Câu thiếu đáp án sẽ không đưa vào bài chấm.';
+  document.getElementById('review-status').textContent=qs.length+' câu hỏi, '+qs.filter(isBad).length+' câu cần sửa';
+  document.getElementById('review-nav').innerHTML=qs.map((q,i)=>'<button class="ed-num'+(isBad(q)?' bad':'')+'" data-go="'+i+'">'+(i+1)+'</button>').join('');
   document.getElementById('review-save').disabled=ready===0;
   document.getElementById('review-save').style.opacity=ready?'1':'0.5';
 }
@@ -1249,9 +1406,9 @@ document.getElementById('review-save').addEventListener('click',()=>{
   const ctx=reviewContext;
   if(ctx.kind==='bank') {
     EXAM_DATA[ctx.subject].questions=ctx.questions;
-    try { localStorage.setItem('nazota12_keys_'+ctx.subject,JSON.stringify(ctx.questions.map(q=>q.type==='tf'?q.items.map(i=>i.ans):q.ans))); } catch(e) {}
+    try { localStorage.setItem('nazota12_bank_'+ctx.subject,JSON.stringify(ctx.questions)); } catch(e) { alert('Trình duyệt không đủ chỗ để lưu, thay đổi sẽ mất khi tải lại trang.'); }
   } else {
-    EXAM_DATA.custom={id:'custom',title:'Đề tự tải lên',file:ctx.name,heading:'Đề Ôn Tập Tự Tải Lên',
+    EXAM_DATA.custom={id:'custom',title:'Đề tự tải lên',file:document.getElementById('review-name').value.trim()||ctx.name,heading:'Đề Ôn Tập Tự Tải Lên',
       desc:'Đề đã nhập và kiểm tra đáp án.',defaultMinutes:45,questions:ctx.questions};
     state.selectedSubject='custom'; state.selectedScope='ALL';
   }
@@ -1270,6 +1427,9 @@ for(const [id,sub] of Object.entries(EXAM_DATA)) {
       else if(q.type!=='tf') q.ans=keys[i];
     });
   } catch(e) {}
+}
+for(const [id,sub] of Object.entries(EXAM_DATA)) {
+  try { const q=JSON.parse(localStorage.getItem('nazota12_bank_'+id)||'null'); if(Array.isArray(q)&&q.length) sub.questions=q; } catch(e) {}
 }
 document.getElementById('btn-open-upload').addEventListener('click',()=>{
   uploadedParagraphs=null; uploadedText=''; uploadedName='Đề tải lên';
