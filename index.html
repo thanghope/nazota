@@ -12,7 +12,7 @@
   <style>
     body { font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif; background: #F4F6FA; color: #0F172A; }
     .opt-btn { transition: all 0.14s ease; }
-    .opt-btn:hover:not(:disabled) { border-color: #2563EB; background: #EFF6FF; }
+    @media(hover:hover){.opt-btn:hover:not(:disabled) { border-color: #2563EB; background: #EFF6FF; }}
     .scope-card { transition: all 0.14s ease; }
     .scope-card:hover { border-color: #93C5FD; }
     .mode-card { transition: all 0.14s ease; }
@@ -68,6 +68,29 @@
     .hm-box input{flex:1;min-width:0;border:1px solid #d5d8e5;border-radius:8px;padding:8px 10px;text-transform:uppercase;letter-spacing:2px;font-weight:700}
     .hm-btn{background:#5243d0;color:#fff;font-weight:700;font-size:14px;border-radius:8px;padding:9px 14px;white-space:nowrap}.hm-btn:disabled{opacity:.6}
     @media(max-width:640px){.hm-hero{grid-template-columns:1fr}.hm-hero img{height:170px;-webkit-mask-image:none;mask-image:none}.hm-hero h2{font-size:24px}}
+    button{touch-action:manipulation}
+    @media(max-width:640px){
+      input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px!important}
+      .hm-box{min-width:0;padding:12px;gap:10px}.hm-box img{width:52px;height:52px}.hm-box input{width:0}
+      #home-view .grid>*{min-width:0}
+      #home-navbar>div{padding:8px 12px;flex-wrap:wrap;gap:6px}
+      #home-navbar>div>div:last-child{width:100%;justify-content:flex-end}
+      #home-navbar p{display:none}
+      #btn-cat-toggle,#btn-logout,#btn-history{min-height:36px;white-space:nowrap}
+      #exam-view header>div:first-child{padding:8px;gap:6px}
+      #btn-back,#btn-drawer,#btn-submit-top,#timer-box{min-height:38px;white-space:nowrap;padding-left:8px;padding-right:8px}
+      #exam-subtitle{display:none}
+      #questions-container .opt-btn{min-height:48px;font-size:15px}
+      [data-tfval]{min-width:64px;min-height:40px}
+      [data-flag]{min-height:34px}
+      #questions-container img{height:auto}
+      #drawer-overlay{align-items:flex-end}
+      #drawer-overlay>div{width:100%;height:auto;max-height:80dvh;border-radius:16px 16px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+      #sheet-grid-mobile{grid-template-columns:repeat(6,minmax(0,1fr))}
+      #sheet-grid-mobile button{height:42px}
+      #cat-toast{z-index:45;left:12px;right:12px;bottom:12px;max-width:none;padding:6px 10px}
+      #cat-toast-img{width:40px;height:40px}
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -698,10 +721,11 @@
       return false;
     }
 
-    function renderQuestions() {
+    function renderQuestions(only) {
       const container = document.getElementById('questions-container');
       let html = '';
       state.questions.forEach((q, idx) => {
+        if (only !== undefined && idx !== only) return;
         const flagged = !!state.flags[idx];
         const showAns = state.submitted || (state.mode === 'practice' && isAnswered(idx));
 
@@ -782,9 +806,16 @@
             ${expHtml}
           </div>`;
       });
-      container.innerHTML = html;
+      let root = container;
+      if (only === undefined) container.innerHTML = html;
+      else {
+        const t = document.createElement('template');
+        t.innerHTML = html.trim();
+        root = t.content.firstElementChild;
+        document.getElementById(`qcard-${only}`).replaceWith(root);
+      }
 
-      container.querySelectorAll('[data-opt]').forEach(btn => {
+      root.querySelectorAll('[data-opt]').forEach(btn => {
         btn.addEventListener('click', () => {
           const idx = Number(btn.getAttribute('data-qidx'));
           state.answers[idx] = btn.getAttribute('data-opt');
@@ -792,34 +823,34 @@
             if (isCorrect(idx)) showCat(pickCat('correct'), 'Đỉnh quá! 💖', 'Chuẩn không cần chỉnh, tiếp tục phát huy!');
             else showCat(pickCat('wrong'), 'Huhu sai mất rồi…', 'Đừng buồn nha, xem lại đáp án đúng ở dưới nè!');
           }
-          renderQuestions();
+          renderQuestions(idx);
           renderSheet();
         });
       });
-      container.querySelectorAll('[data-tfidx]').forEach(btn => {
+      root.querySelectorAll('[data-tfidx]').forEach(btn => {
         btn.addEventListener('click', () => {
           const idx = Number(btn.getAttribute('data-tfidx'));
           const lb = btn.getAttribute('data-tflabel');
           const v = btn.getAttribute('data-tfval') === 'true';
           if (!state.answers[idx]) state.answers[idx] = {};
           state.answers[idx][lb] = v;
-          renderQuestions();
+          renderQuestions(idx);
           renderSheet();
         });
       });
-      container.querySelectorAll('[data-shortidx]').forEach(inp => {
+      root.querySelectorAll('[data-shortidx]').forEach(inp => {
         inp.addEventListener('input', () => {
           const idx = Number(inp.getAttribute('data-shortidx'));
           state.answers[idx] = inp.value;
           renderSheet();
         });
       });
-      container.querySelectorAll('[data-flag]').forEach(btn => {
+      root.querySelectorAll('[data-flag]').forEach(btn => {
         btn.addEventListener('click', () => {
           const idx = Number(btn.getAttribute('data-flag'));
           state.flags[idx] = !state.flags[idx];
           if (state.flags[idx]) showCat(pickCat('flag'), 'Đang suy nghĩ...', 'Đã cắm cờ câu này để lát quay lại soi kỹ!');
-          renderQuestions();
+          renderQuestions(idx);
           renderSheet();
         });
       });
@@ -1606,7 +1637,19 @@ document.getElementById('btn-parse-upload').addEventListener('click',()=>{
       }catch(x){err.textContent=x.message;mood('cry','Huhu, chưa vào được.');}
       finally{btn.disabled=false;}
     });
-    $('btn-logout').addEventListener('click',()=>{try{localStorage.removeItem(SESSION);localStorage.removeItem('azota12_name')}catch(x){}location.reload();});
+    const BASE_EXAMS=Object.keys(EXAM_DATA);
+    function logout(){
+      try{localStorage.removeItem(SESSION);localStorage.removeItem('azota12_name')}catch(x){}
+      Object.keys(EXAM_DATA).forEach(k=>{if(!BASE_EXAMS.includes(k))delete EXAM_DATA[k]});
+      if(!EXAM_DATA[state.selectedSubject]){state.selectedSubject=BASE_EXAMS[0];state.selectedScope='ALL';}
+      state.studentName='';$('student-name').value='';
+      ['join-msg','share-msg','login-error'].forEach(i=>$(i).textContent='');$('join-code').value='';
+      ['share-overlay','history-overlay','cat-toast'].forEach(i=>$(i)?.classList.add('hidden'));
+      $('login-form').reset();$('login-pass').type='password';$('btn-eye').textContent='Hiện';
+      mood('bear_hat','Meo, đăng nhập đi nè!');
+      show(null);scrollTo(0,0);
+    }
+    $('btn-logout').addEventListener('click',logout);
     ['dragover','drop'].forEach(n=>$('drop').addEventListener(n,e=>{
       e.preventDefault();
       if(n==='drop'&&e.dataTransfer.files.length){$('upload-file-input').files=e.dataTransfer.files;$('upload-file-input').dispatchEvent(new Event('change'));}
@@ -1615,9 +1658,10 @@ document.getElementById('btn-parse-upload').addEventListener('click',()=>{
     let saved=null;try{saved=JSON.parse(localStorage.getItem(SESSION))}catch(x){}
     const valid=saved&&saved.expires>Date.now();
     show(valid?saved:null);
+    if(!valid)fetch(AUTH_URL,{mode:'no-cors'}).catch(()=>{});
     // tài khoản bị mở khóa hoặc chuyển sang máy khác thì đăng xuất
     if(valid)fetch(AUTH_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'check',username:saved.user,device})})
-      .then(r=>r.json()).then(r=>{if(r.ok===false&&!r.message){localStorage.removeItem(SESSION);location.reload();}}).catch(()=>{});
+      .then(r=>r.json()).then(r=>{if(r.ok===false&&!r.message){logout();}}).catch(()=>{});
   </script>
 
   <!-- Cute Cat Floating Toast -->
