@@ -1912,17 +1912,18 @@ document.getElementById('btn-parse-upload').addEventListener('click',()=>{
       const title=sub.title+' ('+questions.length+' câu)';
       btn.disabled=true;msg.textContent='Đang tạo mã…';
       try{
-        const res = await api({
-  action:'save',
-  title,
-  exam:{
-    title,
-    questions,
-    subject: sub.subject,
-    grade: sub.grade
-  }
-});
-        msg.textContent='Mã mới nhất: '+code;
+      const res = await api({
+      action:'save',
+      title,
+      exam:{
+        title,
+        questions,
+        subject: sub.subject,
+        grade: sub.grade
+   }
+    });
+    const code = res.code;
+    msg.textContent='Mã mới nhất: '+code;
         $('share-code').textContent=code;$('share-title').textContent=title;
         $('share-link').value=location.origin+location.pathname+'?code='+code;
         $('share-copy').textContent='Sao chép liên kết';$('share-overlay').classList.remove('hidden');
