@@ -1459,11 +1459,14 @@ document.getElementById('review-close').addEventListener('click',closeAnswerRevi
 document.getElementById('review-save').addEventListener('click',()=>{
   if(!reviewContext) return;
   const ctx=reviewContext;
+  const name=document.getElementById('review-name').value.trim();
   if(ctx.kind==='bank') {
-    EXAM_DATA[ctx.subject].questions=ctx.questions;
+    const sub=EXAM_DATA[ctx.subject];
+    sub.questions=ctx.questions;
+    if(name && name!==sub.title) { sub.title=sub.heading=name; try { localStorage.setItem('nazota12_title_'+ctx.subject,name); } catch(e) {} }
     try { localStorage.setItem('nazota12_bank_'+ctx.subject,JSON.stringify(ctx.questions)); } catch(e) { alert('Trình duyệt không đủ chỗ để lưu, thay đổi sẽ mất khi tải lại trang.'); }
   } else {
-    EXAM_DATA.custom={id:'custom',title:'Đề tự tải lên',file:document.getElementById('review-name').value.trim()||ctx.name,heading:'Đề Ôn Tập Tự Tải Lên',
+    EXAM_DATA.custom={id:'custom',title:name||'Đề tự tải lên',file:document.getElementById('review-name').value.trim()||ctx.name,heading:name||'Đề Ôn Tập Tự Tải Lên',
       desc:'Đề đã nhập và kiểm tra đáp án.',defaultMinutes:45,questions:ctx.questions};
     state.selectedSubject='custom'; state.selectedScope='ALL';
   }
@@ -1484,6 +1487,7 @@ for(const [id,sub] of Object.entries(EXAM_DATA)) {
   } catch(e) {}
 }
 for(const [id,sub] of Object.entries(EXAM_DATA)) {
+  try { const t=localStorage.getItem('nazota12_title_'+id); if(t) sub.title=sub.heading=t; } catch(e) {}
   try { const q=JSON.parse(localStorage.getItem('nazota12_bank_'+id)||'null'); if(Array.isArray(q)&&q.length) sub.questions=q; } catch(e) {}
 }
 document.getElementById('btn-open-upload').addEventListener('click',()=>{
@@ -1523,7 +1527,7 @@ document.getElementById('btn-parse-upload').addEventListener('click',()=>{
 });
 
 
-    const AUTH_URL='https://script.google.com/macros/s/AKfycbz3LsJbO7miLCStO3oOnG-_dXA3po0goxvu9LV94VVhrlYte6_qEcXoMm2Z01HFkc2Hew/exec';
+    const AUTH_URL='https://script.google.com/macros/s/AKfycbwt8HmGiKZYwkxvy-hsitBfFHgjSMq81R2aiwImbo6UF7cwzjvXee8ihCLn_yLisiteUw/exec';
     const SESSION='nazota12_session2', $=id=>document.getElementById(id);
     let device='';
     try{device=localStorage.getItem('nazota12_device')||'';}catch(x){}
