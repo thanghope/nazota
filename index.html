@@ -249,50 +249,6 @@ html.dark .hv-menu button[aria-current],html.dark .fest .hv-menu button[aria-cur
 html.dark img{filter:none}
 html.dark ::-webkit-scrollbar-thumb{background:#43506a}
 html.dark ::-webkit-scrollbar-track{background:var(--bg)}
-/* === HUY HIỆU & DANH HIỆU (TỦ SƯU TẬP) === */
-.bz-title-pill{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#edf2f7;color:#1d4e79;border:1px solid #bccddd}
-.fest .bz-title-pill{background:#fff8ec;color:#9b1c1c;border-color:#f1d9c4}
-.bz-head-card{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;background:#fff;border:1px solid #c9d2df;border-radius:4px;padding:16px 20px}
-.bz-head-card h3{font-size:18px;font-weight:800;margin:0}
-.bz-head-card p{font-size:13px;color:#56627a;margin:2px 0 0}
-.bz-prog-wrap{min-width:200px;flex:1;max-width:300px}
-.bz-prog-bar{height:10px;background:#edf2f7;border-radius:99px;overflow:hidden;margin-top:6px}
-.bz-prog-fill{height:100%;background:#1d4e79;border-radius:99px;transition:width .3s ease}
-.fest .bz-prog-fill{background:#b3172a}
-.bz-sec-title{grid-column:1/-1;font-size:15px;font-weight:800;margin:8px 0 -4px;display:flex;align-items:center;gap:8px}
-.bz-grid{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
-.bz-card{background:#fff;border:1px solid #c9d2df;border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:8px;position:relative;transition:transform .14s ease,border-color .14s ease}
-.bz-card.unlocked{border-color:#1d4e79;background:#fbfdff}
-.bz-card.unlocked:hover{transform:translateY(-2px)}
-.bz-card.locked{opacity:.68;background:#f8f9fc;filter:grayscale(.6)}
-.bz-ico{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:24px;background:#edf2f7;flex-shrink:0}
-.bz-card.unlocked .bz-ico{background:#dbe5ef}
-.bz-card.rarity-gold.unlocked{border-color:#d49b1a;background:#fffdf2}
-.bz-card.rarity-gold.unlocked .bz-ico{background:#fef0be}
-.bz-card.rarity-rare.unlocked{border-color:#7c3aed;background:#faf8ff}
-.bz-card.rarity-rare.unlocked .bz-ico{background:#ede9fe}
-.bz-name{font-size:14px;font-weight:800;line-height:1.25}
-.bz-desc{font-size:12px;color:#56627a;line-height:1.35;flex:1}
-.bz-meta{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11px;font-weight:700;color:#666c85;margin-top:2px}
-.bz-equip-btn{padding:4px 10px;border-radius:6px;font-size:11px;font-weight:700;border:1px solid #1d4e79;color:#1d4e79;background:#fff;cursor:pointer}
-.bz-equip-btn.active{background:#1d4e79;color:#fff}
-.bz-mini-bar{height:5px;background:#e2e4ee;border-radius:99px;overflow:hidden;margin-top:2px}
-.bz-mini-fill{height:100%;background:#2f6391;border-radius:99px}
-.bz-titles-grid{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
-.bz-tcard{background:#fff;border:1px solid #c9d2df;border-radius:8px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.bz-tcard.unlocked{border-color:#1d4e79}
-.bz-tcard.locked{opacity:.6;filter:grayscale(.6)}
-html.dark .bz-head-card,html.dark .bz-card,html.dark .bz-tcard{background:var(--card)!important;border-color:var(--line)!important;color:var(--tx)!important}
-html.dark .bz-card.unlocked{border-color:var(--ac)!important;background:#1e293b!important}
-html.dark .bz-card.rarity-gold.unlocked{border-color:#f5cd72!important;background:#2d2614!important}
-html.dark .bz-card.rarity-rare.unlocked{border-color:#c4b5fd!important;background:#231b35!important}
-html.dark .bz-ico{background:var(--soft)!important}
-html.dark .bz-title-pill{background:#213552!important;color:#8ec1f0!important;border-color:#8ec1f066!important}
-html.dark .bz-desc,html.dark .bz-meta,html.dark .bz-head-card p{color:var(--mu)!important}
-html.dark .bz-equip-btn{background:var(--bg)!important;color:var(--ac)!important;border-color:var(--ac)!important}
-html.dark .bz-equip-btn.active{background:#2f6391!important;color:#fff!important}
-html.dark .bz-prog-bar,html.dark .bz-mini-bar{background:var(--soft)!important}
-html.dark .bz-prog-fill,html.dark .bz-mini-fill{background:#8ec1f0!important}
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -354,7 +310,7 @@ html.dark .bz-prog-fill,html.dark .bz-mini-fill{background:#8ec1f0!important}
 <div class="hv">
   <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <div class="hv-top">
-    <img class="mascot" data-cat="bear_hat" alt="Mèo đội mũ gấu"><div class="hello"><p class="deco" id="tet-count"></p><h2 id="hm-hello">Chào bạn</h2><div id="hm-title-pill" class="bz-title-pill" hidden></div><p>Làm vài câu cho nóng máy nha.</p></div>
+    <img class="mascot" data-cat="bear_hat" alt="Mèo đội mũ gấu"><div class="hello"><p class="deco" id="tet-count"></p><h2 id="hm-hello">Chào bạn</h2><p>Làm vài câu cho nóng máy nha.</p></div>
     
   </div>
   <button type="button" id="m-start" data-panel="study">Bắt đầu làm bài</button>
@@ -362,7 +318,6 @@ html.dark .bz-prog-fill,html.dark .bz-mini-fill{background:#8ec1f0!important}
     <button type="button" data-tab="study" aria-current="page">Ôn tập</button>
     <button type="button" data-tab="group">Làm chung</button>
     <button type="button" data-tab="bank">Kho đề</button>
-    <button type="button" data-tab="badges">Bộ sưu tập</button>
     <button type="button" id="menu-history">Lịch sử</button>
   </nav>
   <div class="hv-panel" data-panel="group" hidden>
@@ -373,22 +328,6 @@ html.dark .bz-prog-fill,html.dark .bz-mini-fill{background:#8ec1f0!important}
     <section class="hv-card"><h3>Thêm đề mới</h3><p>Nhận file .docx hoặc .txt.</p><button id="btn-open-upload" class="ed-btn">Tải đề lên</button></section>
     <section class="hv-card"><h3>Kiểm tra đáp án</h3><p>Đề đang chọn: <b id="bank-what"></b></p><button id="btn-review-bank" class="ed-btn">Mở bản rà soát</button></section>
   </div>
-  <div class="hv-panel" data-panel="badges" hidden>
-  <div class="bz-head-card">
-    <div>
-      <h3>Tủ sưu tập huy hiệu &amp; danh hiệu</h3>
-      <p id="bz-summary">Làm bài để mở khóa huy hiệu và gắn danh hiệu cạnh tên của bạn.</p>
-    </div>
-    <div class="bz-prog-wrap">
-      <div class="flex justify-between text-xs font-bold"><span id="bz-prog-label">0 / 0 đã mở khóa</span><span id="bz-prog-pct">0%</span></div>
-      <div class="bz-prog-bar"><div id="bz-prog-fill" class="bz-prog-fill" style="width:0%"></div></div>
-    </div>
-  </div>
-  <h4 class="bz-sec-title">Danh hiệu (chọn để hiển thị dưới lời chào)</h4>
-  <div id="bz-titles-grid" class="bz-titles-grid"></div>
-  <h4 class="bz-sec-title">Huy hiệu thành tích</h4>
-  <div id="bz-grid" class="bz-grid"></div>
-</div>
   <div class="smart" data-panel="study">
     <div><small>Lượt đã làm</small><b id="st-n">0</b></div>
     <div><small>Điểm trung bình</small><b id="st-avg">–</b></div>
@@ -704,7 +643,6 @@ html.dark .bz-prog-fill,html.dark .bz-mini-fill{background:#8ec1f0!important}
       state.history.unshift(entry);
       if (state.history.length > 30) state.history.pop();
       try { localStorage.setItem('azota12_history', JSON.stringify(state.history)); } catch (e) {}
-      if (typeof checkAndNotifyBadges === 'function') checkAndNotifyBadges();
     }
 
     function escapeHtml(s) {
@@ -884,8 +822,6 @@ html.dark .bz-prog-fill,html.dark .bz-mini-fill{background:#8ec1f0!important}
       document.getElementById('share-what').textContent = sub.title + ' (' + (state.selectedScope === 'ALL' ? 'tất cả các bài' : state.selectedScope) + ')';
 
       renderStats(sub);
-      if (typeof renderHelloTitle === 'function') renderHelloTitle();
-if (typeof renderBadges === 'function') renderBadges();
       try { localStorage.setItem('nz_pick', JSON.stringify({ s: state.selectedSubject, c: state.selectedScope, m: state.mode })); } catch (e) {}
 
       // Mode styling
@@ -2087,138 +2023,6 @@ examDB.then(db=>{const r=db.transaction('exams').objectStore('exams').getAll();r
     // tài khoản bị mở khóa hoặc chuyển sang máy khác thì đăng xuất
     if(valid)fetch(AUTH_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'check',username:saved.user,device})})
       .then(r=>r.json()).then(r=>{if(r.ok===false&&!r.message){logout();}}).catch(()=>{});
-    /* === HỆ THỐNG HUY HIỆU & DANH HIỆU === */
-const BZ_KEY = 'nazota_badges_v1';
-const BZ_TITLE_KEY = 'nazota_title_v1';
-const BADGE_DEFS = [
-  { id: 'first_try', icon: '🌱', name: 'Khởi đầu mới', desc: 'Hoàn thành bài ôn tập đầu tiên.', rarity: 'common', goal: 1, val: s => s.totalExams },
-  { id: 'exams_5', icon: '📘', name: 'Chăm chỉ', desc: 'Hoàn thành 5 lượt làm bài.', rarity: 'common', goal: 5, val: s => s.totalExams },
-  { id: 'exams_15', icon: '📚', name: 'Mọt sách chính hiệu', desc: 'Hoàn thành 15 lượt làm bài.', rarity: 'rare', goal: 15, val: s => s.totalExams },
-  { id: 'exams_30', icon: '👑', name: 'Thống lĩnh đề cương', desc: 'Hoàn thành 30 lượt làm bài.', rarity: 'gold', goal: 30, val: s => s.totalExams },
-  { id: 'q_50', icon: '🎯', name: '50 câu đầu tiên', desc: 'Trả lời đúng tích lũy 50 câu hỏi.', rarity: 'common', goal: 50, val: s => s.totalCorrect },
-  { id: 'q_200', icon: '🏹', name: 'Xạ thủ trắc nghiệm', desc: 'Trả lời đúng tích lũy 200 câu hỏi.', rarity: 'rare', goal: 200, val: s => s.totalCorrect },
-  { id: 'score_8', icon: '⭐', name: 'Học sinh giỏi', desc: 'Đạt từ 8.0 điểm trở lên trong 1 bài.', rarity: 'common', goal: 8, val: s => s.maxScore, fmt: (v,g) => `${v.toFixed(1)}/${g}` },
-  { id: 'score_10', icon: '🏆', name: 'Điểm 10 tuyệt đối', desc: 'Đạt trọn vẹn 10.0 điểm trong 1 bài.', rarity: 'gold', goal: 10, val: s => s.maxScore, fmt: (v,g) => `${v.toFixed(1)}/${g}` },
-  { id: 'streak_3', icon: '🔥', name: 'Giữ nhịp 3 ngày', desc: 'Ôn tập liên tiếp 3 ngày.', rarity: 'common', goal: 3, val: s => s.bestStreak },
-  { id: 'streak_7', icon: '⚡', name: 'Chuỗi lửa 7 ngày', desc: 'Ôn tập liên tiếp 7 ngày.', rarity: 'rare', goal: 7, val: s => s.bestStreak },
-  { id: 'multi_3', icon: '🧭', name: 'Học đều các môn', desc: 'Làm bài ở ít nhất 3 môn khác nhau.', rarity: 'rare', goal: 3, val: s => s.uniqueSubjects },
-  { id: 'night_owl', icon: '🦉', name: 'Cú đêm ôn thi', desc: 'Nộp bài trong khoảng 22:00 – 04:59.', rarity: 'common', goal: 1, val: s => s.nightCount },
-  { id: 'early_bird', icon: '🌅', name: 'Dậy sớm học bài', desc: 'Nộp bài trong khoảng 05:00 – 07:30.', rarity: 'common', goal: 1, val: s => s.earlyCount },
-  { id: 'speed_run', icon: '⏱️', name: 'Nhanh mà chuẩn', desc: 'Đạt ≥ 8.0 điểm với ít nhất 10 câu trong dưới 5 phút.', rarity: 'gold', goal: 1, val: s => s.speedCount }
-];
-const TITLE_DEFS = [
-  { id: 't_newbie', label: '🌱 Tân binh Nazota', req: 'Mặc định khi bắt đầu', check: () => true },
-  { id: 't_hardwork', label: '📘 Ong chăm chỉ', req: 'Hoàn thành 5 lượt làm bài', check: s => s.totalExams >= 5 },
-  { id: 't_streak', label: '🔥 Chiến thần giữ chuỗi', req: 'Đạt chuỗi 3 ngày ôn tập', check: s => s.bestStreak >= 3 },
-  { id: 't_allround', label: '🧭 Học đều toàn diện', req: 'Làm ít nhất 3 môn khác nhau', check: s => s.uniqueSubjects >= 3 },
-  { id: 't_sniper', label: '🏹 Xạ thủ trắc nghiệm', req: 'Trả lời đúng 200 câu tích lũy', check: s => s.totalCorrect >= 200 },
-  { id: 't_perfect', label: '🏆 Thủ khoa phòng thi', req: 'Đạt 10.0 điểm trong 1 bài', check: s => s.maxScore >= 10 },
-  { id: 't_legend', label: '👑 Huyền thoại ôn tập', req: 'Hoàn thành 30 lượt làm bài', check: s => s.totalExams >= 30 }
-];
-
-function parseHistDate(str) {
-  const mDate = String(str || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
-  const mTime = String(str || '').match(/(\d{1,2}):(\d{2})/);
-  const dayKey = mDate ? `${mDate[3]}-${mDate[2].padStart(2,'0')}-${mDate[1].padStart(2,'0')}` : null;
-  const hour = mTime ? Number(mTime[1]) : null;
-  const min = mTime ? Number(mTime[2]) : 0;
-  return { dayKey, hour, min };
-}
-
-function calcBadgeStats() {
-  const h = state.history || [];
-  let totalCorrect = 0, maxScore = 0, nightCount = 0, earlyCount = 0, speedCount = 0;
-  const subjects = new Set(), daysSet = new Set();
-  h.forEach(item => {
-    totalCorrect += Number(item.correct || 0);
-    const sc = Number(item.score || 0);
-    if (sc > maxScore) maxScore = sc;
-    if (item.subject) subjects.add(item.subject);
-    const { dayKey, hour, min } = parseHistDate(item.date);
-    if (dayKey) daysSet.add(dayKey);
-    if (hour !== null) {
-      if (hour >= 22 || hour < 5) nightCount++;
-      if (hour >= 5 && (hour < 7 || (hour === 7 && min <= 30))) earlyCount++;
-    }
-    const tm = String(item.time || '').split(':');
-    const sec = tm.length === 2 ? Number(tm[0]) * 60 + Number(tm[1]) : 9999;
-    if (sc >= 8 && Number(item.total || 0) >= 10 && sec > 0 && sec < 300) speedCount++;
-  });
-  const sortedDays = Array.from(daysSet).sort();
-  let bestStreak = 0, cur = 0, prevTs = null;
-  sortedDays.forEach(d => {
-    const ts = new Date(d + 'T00:00:00').getTime();
-    cur = (prevTs !== null && Math.round((ts - prevTs) / 864e5) === 1) ? cur + 1 : 1;
-    if (cur > bestStreak) bestStreak = cur;
-    prevTs = ts;
-  });
-  return { totalExams: h.length, totalCorrect, maxScore, uniqueSubjects: subjects.size, bestStreak, nightCount, earlyCount, speedCount };
-}
-
-function getUnlockedBadgeIds() { try { return JSON.parse(localStorage.getItem(BZ_KEY) || '[]'); } catch (e) { return []; } }
-function setUnlockedBadgeIds(ids) { try { localStorage.setItem(BZ_KEY, JSON.stringify(ids)); } catch (e) {} }
-function getEquippedTitle() { try { return localStorage.getItem(BZ_TITLE_KEY) || 't_newbie'; } catch (e) { return 't_newbie'; } }
-function setEquippedTitle(id) {
-  try { localStorage.setItem(BZ_TITLE_KEY, id); } catch (e) {}
-  renderHelloTitle();
-  renderBadges();
-}
-function renderHelloTitle() {
-  const pill = document.getElementById('hm-title-pill');
-  if (!pill) return;
-  const stats = calcBadgeStats();
-  const def = TITLE_DEFS.find(t => t.id === getEquippedTitle() && t.check(stats)) || TITLE_DEFS[0];
-  pill.textContent = def.label;
-  pill.hidden = false;
-}
-function checkAndNotifyBadges() {
-  const stats = calcBadgeStats(), prev = new Set(getUnlockedBadgeIds()), newly = [], nowAll = [];
-  BADGE_DEFS.forEach(b => {
-    if (b.val(stats) >= b.goal) {
-      nowAll.push(b.id);
-      if (!prev.has(b.id)) newly.push(b);
-    }
-  });
-  setUnlockedBadgeIds(nowAll);
-  if (newly.length) {
-    const first = newly[0];
-    const extra = newly.length > 1 ? ` (+${newly.length - 1} huy hiệu nữa)` : '';
-    setTimeout(() => showCat('love', `Mở khóa: ${first.icon} ${first.name}!`, `Bạn vừa đạt danh hiệu mới${extra}. Vào mục Bộ sưu tập xem nha!`, 4200), 700);
-  }
-  renderHelloTitle();
-  renderBadges();
-}
-function renderBadges() {
-  const grid = document.getElementById('bz-grid'), tgrid = document.getElementById('bz-titles-grid');
-  if (!grid || !tgrid) return;
-  const stats = calcBadgeStats();
-  const unlocked = BADGE_DEFS.filter(b => b.val(stats) >= b.goal).length;
-  const total = BADGE_DEFS.length, pct = Math.round((unlocked / total) * 100);
-  document.getElementById('bz-prog-label').textContent = `${unlocked} / ${total} huy hiệu đã mở`;
-  document.getElementById('bz-prog-pct').textContent = `${pct}%`;
-  document.getElementById('bz-prog-fill').style.width = `${pct}%`;
-  const eqId = getEquippedTitle();
-  tgrid.innerHTML = TITLE_DEFS.map(t => {
-    const ok = t.check(stats), active = ok && eqId === t.id;
-    return `<div class="bz-tcard ${ok ? 'unlocked' : 'locked'}">
-      <div class="min-w-0"><div class="text-sm font-bold truncate">${escapeHtml(t.label)}</div><div class="text-xs text-slate-500 mt-0.5">${escapeHtml(t.req)}</div></div>
-      ${ok ? `<button type="button" class="bz-equip-btn ${active ? 'active' : ''}" data-equip="${t.id}">${active ? 'Đang dùng' : 'Trang bị'}</button>` : '<span class="text-xs font-bold text-slate-400">🔒</span>'}
-    </div>`;
-  }).join('');
-  tgrid.querySelectorAll('[data-equip]').forEach(btn => btn.addEventListener('click', () => setEquippedTitle(btn.dataset.equip)));
-  const rarLabel = { common: 'Thường', rare: 'Hiếm', gold: 'Vàng' };
-  grid.innerHTML = BADGE_DEFS.map(b => {
-    const cur = b.val(stats), ok = cur >= b.goal;
-    const p = Math.min(100, Math.round((Math.min(cur, b.goal) / b.goal) * 100));
-    const txt = b.fmt ? b.fmt(Math.min(cur, b.goal), b.goal) : `${Math.min(cur, b.goal)}/${b.goal}`;
-    return `<article class="bz-card ${ok ? 'unlocked' : 'locked'} rarity-${b.rarity}">
-      <div class="flex items-center gap-3"><div class="bz-ico">${b.icon}</div><div class="min-w-0"><div class="bz-name">${escapeHtml(b.name)}</div><span class="text-[11px] font-bold text-slate-500">${rarLabel[b.rarity]}</span></div></div>
-      <p class="bz-desc">${escapeHtml(b.desc)}</p>
-      <div class="bz-mini-bar"><div class="bz-mini-fill" style="width:${p}%"></div></div>
-      <div class="bz-meta"><span>${ok ? '✅ Đã đạt' : '🔒 Chưa mở'}</span><span>${txt}</span></div>
-    </article>`;
-  }).join('');
-}
   </script>
 
   <!-- Cute Cat Floating Toast -->
