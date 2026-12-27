@@ -554,7 +554,18 @@ html.dark ::-webkit-scrollbar-track{background:var(--bg)}
       </label>
       <details><summary class="cursor-pointer text-sm font-semibold text-blue-700 text-center">Đã có nội dung? Dán văn bản</summary>
         <textarea id="upload-text-input" rows="8" class="mt-3 w-full border border-slate-300 rounded-xl p-3 text-sm" placeholder="Câu 1. Thủ đô Việt Nam là?&#10;A. Huế&#10;*B. Hà Nội"></textarea></details>
-      <div id="upload-status" role="status" class="text-sm font-semibold"></div>
+      <div class="border border-blue-300 rounded-xl p-4 text-sm">
+<label class="flex items-center gap-2 font-bold cursor-pointer"><input id="ai-on" type="checkbox"> AI giải đề thông minh (tự điền đáp án)</label>
+<div id="ai-panel" class="hidden mt-3 space-y-2">
+<ol class="list-decimal pl-5 text-slate-500">
+<li>Vào <a class="text-blue-700 underline" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>, đăng nhập và bấm tạo API key (có gói miễn phí, giới hạn lượt).</li>
+<li>Dán key vào ô dưới. Chỉ cần làm một lần trên máy này.</li>
+<li>Chọn tệp PDF, Word, ảnh hoặc TXT rồi bấm “Kiểm tra và tạo đề”.</li>
+</ol>
+<div class="flex gap-2"><input id="ai-key" type="password" autocomplete="off" aria-label="Gemini API Key" placeholder="Nhập Gemini API Key" class="flex-1 min-w-0 border border-slate-300 rounded-xl p-2.5"><button id="ai-forget" type="button" class="font-semibold text-red-600 px-2">Xóa key</button></div>
+<p class="text-slate-500">Key chỉ lưu trên trình duyệt này và gửi thẳng tới Google. Nội dung đề cũng được gửi tới Google (gói miễn phí có thể được dùng để cải thiện dịch vụ). Đừng lưu key trên máy dùng chung. AI có thể giải sai, hãy xem lại trước khi lưu.</p>
+</div></div>
+<div id="upload-status" role="status" class="text-sm font-semibold"></div>
       <div class="flex justify-end gap-2"><button id="btn-cancel-upload" class="px-4 py-2 text-sm">Hủy</button><button id="btn-parse-upload" class="bg-blue-600 text-white font-bold rounded-xl px-5 py-2.5 text-sm">Kiểm tra và tạo đề</button></div>
     </section>
     <aside class="bg-white border border-slate-200 rounded-2xl p-5 space-y-5 text-sm">
@@ -1827,7 +1838,8 @@ document.getElementById('btn-cancel-upload').addEventListener('click',()=>docume
 document.getElementById('upload-file-input').addEventListener('change',async e=>{
   const file=e.target.files[0]; if(!file) return;
   const status=document.getElementById('upload-status'), box=document.getElementById('upload-text-input');
-  status.textContent='Đang đọc '+file.name+'…'; uploadedParagraphs=null;
+  if(window.aiSolver?.on()) return window.aiSolver.pick(file);
+status.textContent='Đang đọc '+file.name+'…'; uploadedParagraphs=null;
   try {
     let ps;
     if(/\.docx$/i.test(file.name)) ps=await readWordParagraphs(file);
@@ -1843,7 +1855,8 @@ document.getElementById('upload-file-input').addEventListener('change',async e=>
 document.getElementById('btn-parse-upload').addEventListener('click',()=>{
   const txt=document.getElementById('upload-text-input').value;
   const status=document.getElementById('upload-status');
-  if(!txt.trim()) {status.textContent='Hãy chọn tệp hoặc dán nội dung đề.';return;}
+  if(window.aiSolver?.on()) return window.aiSolver.run();
+if(!txt.trim()) {status.textContent='Hãy chọn tệp hoặc dán nội dung đề.';return;}
   const same=uploadedParagraphs && txt===uploadedText;
   const ps=same?uploadedParagraphs:txt.split(/\r?\n/).map(t=>({runs:[{t,mark:false}]}));
   const qs=parseExamParagraphs(ps,uploadedName);
@@ -2039,5 +2052,127 @@ examDB.then(db=>{const r=db.transaction('exams').objectStore('exams').getAll();r
   </div>
 
 
+<script>
+(()=>{
+const el=id=>document.getElementById(id), KEY='nazota12_gemini_key';
+const MODELS=['gemini-flash-latest','gemini-3.5-flash-lite'];
+const on=el('ai-on'), keyBox=el('ai-key'), fileBox=el('upload-file-input'), textBox=el('upload-text-input');
+let picked=null, busy=false, session=0;
+const say=t=>el('upload-status').textContent=t;
+try{keyBox.value=localStorage.getItem(KEY)||'';}catch(e){}
+keyBox.addEventListener('change',()=>{try{localStorage.setItem(KEY,keyBox.value.trim());}catch(e){}});
+el('ai-forget').addEventListener('click',()=>{keyBox.value='';try{localStorage.removeItem(KEY);}catch(e){}});
+function toggle(){
+  el('ai-panel').classList.toggle('hidden',!on.checked);
+  fileBox.accept=on.checked?'.docx,.txt,.md,.pdf,.png,.jpg,.jpeg,.webp':'.docx,.txt,.md';
+  if(!on.checked){picked=null;session++;say('');}
+}
+on.addEventListener('change',toggle);
+textBox.addEventListener('input',()=>picked=null);
+el('btn-open-upload').addEventListener('click',()=>{picked=null;session++;on.checked=false;toggle();});
+
+const S={type:'STRING'};
+const SOLVED={type:'OBJECT',properties:{id:{type:'INTEGER'},answer:S,explanation:S},required:['id','answer','explanation']};
+const FULL={type:'OBJECT',properties:{type:{type:'STRING',enum:['mcq','tf','short']},question:S,options:{type:'ARRAY',items:S},answer:S,explanation:S},required:['type','question','options','answer','explanation']};
+const RULE='Trả lời bằng tiếng Việt. answer: mcq là một chữ cái A-E; tf là chuỗi Đ/S theo đúng thứ tự các ý, ví dụ "ĐSĐS"; short là đáp số ngắn gọn. explanation: giải thích ngắn. Nếu không đủ dữ kiện để giải thì để answer rỗng, không đoán.';
+
+async function ask(parts,item){
+  const body=JSON.stringify({contents:[{parts}],generationConfig:{responseMimeType:'application/json',responseSchema:{type:'ARRAY',items:item}}});
+  let last;
+  for(const m of MODELS){
+    const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':keyBox.value.trim()},body});
+    const d=await r.json().catch(()=>({}));
+    if(r.ok){
+      const c=d.candidates?.[0];
+      if(c?.finishReason==='MAX_TOKENS') throw new Error('Đề quá dài, hãy chia thành nhiều phần.');
+      try{return JSON.parse(c.content.parts.filter(p=>!p.thought).map(p=>p.text||'').join(''));}
+      catch(e){throw new Error('AI trả về dữ liệu không đọc được, hãy thử lại.');}
+    }
+    last=r.status===429?'Key đã hết lượt miễn phí, hãy thử lại sau.':(d.error?.message||'Gemini báo lỗi '+r.status);
+    if(![403,404,429,500,503].includes(r.status)) break;
+  }
+  throw new Error(last);
+}
+
+const tfMarks=a=>String(a||'').toUpperCase().replace(/[^ĐDS]/g,'');
+function setAnswer(q,a,exp){
+  a=String(a||'').trim();
+  if(!a) return;
+  if(q.type==='mcq'){a=a[0].toUpperCase(); if(!Object.hasOwn(q.opts,a)) return; q.ans=a;}
+  else if(q.type==='tf'){const m=tfMarks(a); if(m.length!==q.items.length) return; q.items.forEach((it,i)=>{if(typeof it.ans!=='boolean') it.ans=m[i]!=='S';});}
+  else q.ans=a;
+  if(!q.exp&&exp) q.exp='(AI giải) '+exp;
+}
+
+async function fill(qs){
+  const todo=qs.map((q,id)=>({q,id})).filter(x=>!readyQuestion(x.q));
+  for(let i=0;i<todo.length;i+=20){
+    say('AI đang giải '+Math.min(i+20,todo.length)+'/'+todo.length+' câu chưa có đáp án…');
+    const parts=[{text:'Giải các câu hỏi sau, giữ nguyên id. '+RULE}];
+    for(const {q,id} of todo.slice(i,i+20)){
+      parts.push({text:JSON.stringify({id,type:q.type,question:q.q,options:q.opts,items:q.items?.map(x=>x.text)})});
+      for(const src of q.images||[]){
+        const m=/^data:(image\/(?:png|jpeg|webp));base64,(.+)$/.exec(src);
+        if(m) parts.push({text:'Hình của câu id '+id},{inline_data:{mime_type:m[1],data:m[2]}});
+      }
+    }
+    for(const r of await ask(parts,SOLVED)){const x=todo.find(t=>t.id===r.id); if(x) setAnswer(x.q,r.answer,r.explanation);}
+  }
+  return qs;
+}
+
+async function extract(part){
+  say('AI đang đọc đề và giải, có thể mất một lúc…');
+  const list=await ask([{text:'Chép lại đầy đủ, đúng thứ tự mọi câu hỏi trong đề. Nếu đề đã đánh dấu hoặc có bảng đáp án thì giữ đúng đáp án đó, chỉ tự giải câu chưa có. options: các phương án (mcq) hoặc các ý a, b, c, d (tf), không kèm nhãn; short để mảng rỗng. '+RULE},part],FULL);
+  return list.map((r,i)=>{
+    const q={lesson:'Đề AI giải',type:r.type,num:i+1,q:r.question,opts:{},items:[],ans:null};
+    if(r.type==='mcq') r.options.slice(0,5).forEach((o,j)=>q.opts['ABCDE'[j]]=o);
+    if(r.type==='tf') q.items=r.options.map((text,j)=>({label:'abcdefgh'[j],text,ans:null}));
+    setAnswer(q,r.answer,r.explanation);
+    return q;
+  });
+}
+
+const base64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(f);});
+
+async function run(){
+  if(busy) return;
+  if(!keyBox.value.trim()){say('Hãy nhập Gemini API Key trước.');keyBox.focus();return;}
+  const file=picked, text=textBox.value;
+  if(!file&&!text.trim()){say('Hãy chọn tệp hoặc dán nội dung đề.');return;}
+  const mine=session, btn=el('btn-parse-upload');
+  busy=true;btn.disabled=true;
+  try{
+    let qs=[];
+    const name=file?file.name:uploadedName;
+    if(file&&/\.(pdf|png|jpe?g|webp)$/i.test(file.name)){
+      if(file.size>14*1024*1024) throw new Error('Tệp quá lớn, tối đa 14 MB.');
+      const ext=file.name.split('.').pop().toLowerCase();
+      const mime={pdf:'application/pdf',png:'image/png',webp:'image/webp',jpg:'image/jpeg',jpeg:'image/jpeg'}[ext];
+      qs=await extract({inline_data:{mime_type:mime,data:await base64(file)}});
+    }else{
+      let ps, all=text;
+      const plain=t=>t.split(/\r?\n/).map(x=>({runs:[{t:x,mark:false}]}));
+      if(file&&/\.docx$/i.test(file.name)){ps=await readWordParagraphs(file);all=ps.map(p=>(p.runs||[]).map(r=>r.t).join('')).join('\n');}
+      else if(file&&/\.(txt|md)$/i.test(file.name)){all=await file.text();ps=plain(all);}
+      else if(file) throw new Error('Định dạng tệp chưa được hỗ trợ.');
+      else ps=uploadedParagraphs&&text===uploadedText?uploadedParagraphs:plain(text);
+      qs=parseExamParagraphs(ps,name);
+      qs=qs.length?await fill(qs):await extract({text:all});
+    }
+    if(mine!==session||el('upload-overlay').classList.contains('hidden')) return;
+    if(!qs.length) throw new Error('AI không tìm thấy câu hỏi nào trong tệp.');
+    say('Xong: '+qs.filter(readyQuestion).length+'/'+qs.length+' câu có đáp án.');
+    openAnswerReview(qs,{kind:'upload',name:name.replace(/\.(pdf|png|jpe?g|webp)$/i,'')});
+  }catch(e){if(mine===session) say(e instanceof TypeError?'Không kết nối được tới Gemini, kiểm tra mạng rồi thử lại.':e.message);}
+  finally{busy=false;btn.disabled=false;}
+}
+
+window.aiSolver={on:()=>on.checked,run,pick(f){
+  picked=f;uploadedParagraphs=null;uploadedText='';textBox.value='';
+  say('Đã chọn '+f.name+'. Bấm “Kiểm tra và tạo đề” để AI giải.');
+}};
+})();
+</script>
 </body>
 </html>
