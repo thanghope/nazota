@@ -1864,8 +1864,10 @@ document.getElementById('btn-parse-upload').addEventListener('click',()=>{
           opts:q.opts&&Object.fromEntries(Object.entries(q.opts).filter(([k])=>/^[A-E]$/.test(k))),
           items:q.items&&q.items.map(i=>({...i,label:clean(i.label)})),
           images:(q.images||[]).filter(x=>/^data:image\/[a-z]+;base64,[\w+\/=]+$/.test(x))}));
-        EXAM_DATA[id]={id,title:'Mã '+code,file:clean(exam.title),heading:clean(exam.title),desc:'Đề được chia sẻ bằng mã '+code+'. Chọn chế độ rồi bấm Bắt đầu.',defaultMinutes:45,questions,subject: data.exam.subject || 'tin',
-  grade: data.exam.grade || '12', };
+        EXAM_DATA[id]={id,title:'Mã '+code,file:clean(exam.title),heading:clean(exam.title),desc:'Đề được chia sẻ từ mã '+code,questions,
+      subject: exam.subject || 'tin',
+      grade: exam.grade || '12'
+    };
         state.selectedSubject=id;state.selectedScope='ALL';renderSetup();
         msg.textContent='Đã mở đề: '+exam.title;showTab('study');$('subject-tabs').scrollIntoView({behavior:'smooth',block:'center'});
       }catch(e){msg.textContent=e.message;}
