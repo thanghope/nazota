@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NAZOTA Ôn Tập - Cuối Kì 1 Lớp 12</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-<script>tailwind.config={theme:{extend:{colors:{blue:{50:'#f1f0fd',100:'#e4e2fb',200:'#cfcbf6',300:'#aba3ee',500:'#6a5ce0',600:'#5243d0',700:'#4335b0'}}}}}</script>
+<script>tailwind.config={theme:{extend:{colors:{blue:{50:'#edf2f7',100:'#dbe5ef',200:'#bccddd',300:'#8fabc6',500:'#2f6391',600:'#1d4e79',700:'#173f63'}}}}}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -37,7 +37,7 @@
     .q-grid-btn:hover{transform:none}
     .lg{width:36px;height:36px;border-radius:50%;object-fit:cover}
     .step{display:grid;grid-template-columns:32px 1fr;gap:12px}
-    .step>b{width:32px;height:32px;border-radius:8px;background:#f1f0fd;color:#5243d0;display:grid;place-items:center}
+    .step>b{width:32px;height:32px;border-radius:8px;background:#edf2f7;color:#1d4e79;display:grid;place-items:center}
     .ex{margin-top:6px;padding:8px 10px;background:#f5f6fb;border-radius:8px;line-height:1.8}
     .ex u{text-underline-offset:3px}.red{color:#d11f2f}
     .ed-card{background:#fff;border:1px solid #e2e4ee;border-radius:12px;padding:20px;scroll-margin-top:16px}
@@ -46,16 +46,16 @@
     .ed-num{position:relative;height:42px;border:1px solid #e2e4ee;border-radius:8px;font-weight:700}
     .ed-num.bad{background:#fff9ed;border-color:#f0cf8a}
     .ed-num.bad::after{content:'!';position:absolute;top:-6px;right:-4px;width:16px;height:16px;border-radius:50%;background:#c97a10;color:#fff;font-size:11px;line-height:16px}
-    .lg-card{width:100%;max-width:880px;display:grid;grid-template-columns:1fr 1.1fr;background:#fff;border:1px solid #dcdef0;border-radius:20px;overflow:hidden;box-shadow:0 24px 60px -24px rgba(55,42,150,.35)}
-    .lg-side{background:#372c96;color:#fff;padding:28px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;gap:20px;text-align:center}
+    .lg-card{width:100%;max-width:880px;display:grid;grid-template-columns:1fr 1.1fr;background:#fff;border:1px solid #dcdef0;border-radius:20px;overflow:hidden;box-shadow:0 24px 60px -24px rgba(22,50,79,.25)}
+    .lg-side{background:#16324f;color:#fff;padding:28px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;gap:20px;text-align:center}
     .lg-photo img{width:220px;height:220px;object-fit:cover;border-radius:50%;border:6px solid #fff;margin:0 auto}
-    .lg-photo p{display:inline-block;margin-top:16px;background:#fff;color:#372c96;font-weight:700;font-size:14px;padding:8px 16px;border-radius:999px}
-    .lg-dots{display:flex;align-items:center;gap:7px;font-size:13px;color:#cfcbf6}
-    .lg-dots i{width:12px;height:12px;border-radius:50%;border:2px solid #aba3ee}.lg-dots i.on{background:#ffe45c;border-color:#ffe45c}.lg-dots span{margin-left:6px}
+    .lg-photo p{display:inline-block;margin-top:16px;background:#fff;color:#16324f;font-weight:700;font-size:14px;padding:8px 16px;border-radius:999px}
+    .lg-dots{display:flex;align-items:center;gap:7px;font-size:13px;color:#bccddd}
+    .lg-dots i{width:12px;height:12px;border-radius:50%;border:2px solid #8fabc6}.lg-dots i.on{background:#ffe45c;border-color:#ffe45c}.lg-dots span{margin-left:6px}
     .lg-in{display:block;width:100%;margin-top:6px;border:1px solid #d5d8e5;border-radius:10px;padding:12px 14px;font-weight:400;background:#fafaff}
-    .lg-in:focus{outline:none;border-color:#5243d0;box-shadow:0 0 0 3px #e4e2fb;background:#fff}
+    .lg-in:focus{outline:none;border-color:#1d4e79;box-shadow:0 0 0 3px #dbe5ef;background:#fff}
     .lg-contact{display:flex;align-items:center;gap:10px;border:1px solid #e2e4ee;border-radius:10px;padding:9px 10px;font-weight:700;font-size:13px}
-    .lg-contact:hover{border-color:#5243d0;background:#f5f4fd}
+    .lg-contact:hover{border-color:#1d4e79;background:#f5f4fd}
     .lg-contact b{width:32px;height:32px;flex-shrink:0;border-radius:50%;color:#fff;display:grid;place-items:center;font-size:17px}
     .lg-contact small{display:block;font-weight:400;color:#666c85}
     @media(max-width:700px){.lg-card{grid-template-columns:1fr;max-width:420px}.lg-photo img{width:130px;height:130px}.lg-dots{display:none}}
@@ -66,7 +66,7 @@
     .hm-box{display:flex;gap:14px;align-items:flex-start;background:#fff;border:1px solid #e2e4ee;border-radius:14px;padding:16px}
     .hm-box img{width:76px;height:76px;object-fit:cover;border-radius:12px}.hm-box p{font-size:13px;color:#666c85;margin:2px 0 8px}.hm-box p:empty{display:none}
     .hm-box input{flex:1;min-width:0;border:1px solid #d5d8e5;border-radius:8px;padding:8px 10px;text-transform:uppercase;letter-spacing:2px;font-weight:700}
-    .hm-btn{background:#5243d0;color:#fff;font-weight:700;font-size:14px;border-radius:8px;padding:9px 14px;white-space:nowrap}.hm-btn:disabled{opacity:.6}
+    .hm-btn{background:#1d4e79;color:#fff;font-weight:700;font-size:14px;border-radius:8px;padding:9px 14px;white-space:nowrap}.hm-btn:disabled{opacity:.6}
     @media(max-width:640px){.hm-hero{grid-template-columns:1fr}.hm-hero img{height:170px;-webkit-mask-image:none;mask-image:none}.hm-hero h2{font-size:24px}}
     button{touch-action:manipulation}
     @media(max-width:640px){
@@ -91,6 +91,20 @@
       #cat-toast{z-index:45;left:12px;right:12px;bottom:12px;max-width:none;padding:6px 10px}
       #cat-toast-img{width:40px;height:40px}
     }
+    .hm-hero{grid-template-columns:1fr auto;background:#fff;color:#202440;border:1px solid #e2e4ee;border-radius:14px}
+    .hm-hero img{order:2;width:128px;height:128px;margin-right:24px;border-radius:12px;-webkit-mask-image:none;mask-image:none}
+    .hm-hero h2{font-size:24px}.hm-hero p{color:#666c85;font-size:14px}
+    .hm-hero button{background:#1d4e79;color:#fff;font-weight:700;font-size:14px;border-radius:8px}
+    @media(max-width:640px){.hm-hero>div{padding:16px}.hm-hero h2{font-size:20px}.hm-hero img{width:72px;height:72px;margin-right:14px}}
+    #home-view .hm-hero{background:none;border:0;border-bottom:2px solid #202440;border-radius:0}
+    .hm-hero>div{padding:8px 0 20px!important}.hm-hero img,.hm-box img{display:none}
+    .hm-box{border-radius:6px}
+    .rounded-3xl,.rounded-2xl{border-radius:8px}.rounded-xl,.rounded-lg{border-radius:5px}
+    .hm-hero button,.hm-btn,.hm-box input,.lg-in{border-radius:5px}
+    .lg-card{border-radius:10px;box-shadow:none}
+    #nav-subject-badge{background:none;border:0;padding:0;color:#666c85}
+    #btn-cat-toggle{background:none;border:0;color:#475569}
+    #btn-cat-toggle span{display:inline}
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -134,7 +148,7 @@
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
         <button id="btn-cat-toggle" class="flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-pink-50 text-pink-600 border border-pink-200 transition" title="Bật/tắt hiệu ứng mèo cute">
-          <span>🐱</span><span class="hidden sm:inline">Mèo: Bật</span>
+          <span class="hidden sm:inline">Mèo: Bật</span>
         </button>
         <button id="btn-logout" class="text-sm text-slate-600 px-2">Đăng xuất</button>
         <button id="btn-history" class="flex items-center gap-1.5 text-xs sm:text-sm font-medium text-slate-600 hover:text-blue-600 px-3 py-1.5 rounded-lg hover:bg-slate-50 transition shrink-0">
@@ -147,9 +161,9 @@
   <!-- HOME / SETUP VIEW (Matches Azota screenshot style) -->
   <main id="home-view" class="hidden flex-1 flex flex-col items-center gap-5 px-3 sm:px-6 py-6 sm:py-10">
 <section class="w-full max-w-4xl hm-hero">
-  <img data-cat="shine" alt="Mèo lè lưỡi toả sáng">
-  <div><h2 id="hm-hello">Học đi, mèo đang nhìn đó</h2><p>Làm thử một đề, sai thì làm lại. Mèo không cười đâu (chắc vậy).</p>
-    <button id="hm-go" type="button">Vào ôn luôn</button></div>
+  <img data-cat="bear_hat" alt="Mèo đội mũ gấu">
+  <div><h2 id="hm-hello">Chào bạn</h2><p>Đề cương cuối kì 1, lớp 12.</p>
+    <button id="hm-go" type="button">Bắt đầu ôn tập</button></div>
 </section>
 <section class="w-full max-w-4xl grid sm:grid-cols-2 gap-4">
   <form id="join-form" class="hm-box"><img data-cat="hmm" alt="Mèo thắc mắc"><div class="flex-1 min-w-0"><b>Có mã bài?</b><p>Nhập mã bạn bè hoặc thầy cô gửi.</p>
@@ -263,7 +277,7 @@
         </div>
         <div class="flex items-center gap-2 shrink-0">
           <div id="timer-box" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 text-slate-800 font-mono text-xs sm:text-sm font-bold">
-            <span>⏱</span><span id="timer-text">45:00</span>
+            <span id="timer-text">45:00</span>
           </div>
           <button id="btn-drawer" class="lg:hidden px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
             Phiếu (<span id="mobile-done-count">0/0</span>)
@@ -400,7 +414,7 @@
 
 <div id="share-overlay" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
 <div class="bg-white rounded-2xl w-full max-w-sm overflow-hidden text-center" role="dialog" aria-modal="true" aria-label="Mã bài">
-  <div class="p-6 text-white" style="background:#372c96"><img data-cat="like" alt="Mèo giơ ngón cái" class="w-28 h-28 rounded-full object-cover mx-auto border-4 border-white"><p class="mt-3 font-semibold">Xong rồi, gửi mã này đi</p><p id="share-code" class="text-5xl font-extrabold tracking-widest mt-1" style="color:#ffe45c"></p></div>
+  <div class="p-6 text-white" style="background:#16324f"><img data-cat="like" alt="Mèo giơ ngón cái" class="w-28 h-28 rounded-full object-cover mx-auto border-4 border-white"><p class="mt-3 font-semibold">Xong rồi, gửi mã này đi</p><p id="share-code" class="text-5xl font-extrabold tracking-widest mt-1" style="color:#ffe45c"></p></div>
   <div class="p-5 space-y-3 border-t-4 border-dashed border-slate-200"><p id="share-title" class="text-sm font-semibold"></p><input id="share-link" readonly aria-label="Liên kết" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs">
     <div class="grid grid-cols-2 gap-2"><button id="share-close" class="border border-slate-300 rounded-xl py-2.5 font-semibold text-sm">Đóng</button><button id="share-copy" class="bg-blue-600 text-white rounded-xl py-2.5 font-bold text-sm">Sao chép liên kết</button></div></div>
 </div></div>
@@ -462,11 +476,11 @@
       const btn = document.getElementById('btn-cat-toggle');
       if (catEnabled) {
         btn.className = 'flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-pink-50 text-pink-600 border border-pink-200 transition';
-        btn.innerHTML = '<span>🐱</span><span class="hidden sm:inline">Mèo: Bật</span>';
+        btn.innerHTML = '<span class="hidden sm:inline">Mèo: Bật</span>';
         showCat('heart_paw', 'Meo meo!', 'Đã bật lại hiệu ứng mèo cute rồi nha!');
       } else {
         btn.className = 'flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-500 border border-slate-200 transition';
-        btn.innerHTML = '<span>🐱</span><span class="hidden sm:inline">Mèo: Tắt</span>';
+        btn.innerHTML = '<span class="hidden sm:inline">Mèo: Tắt</span>';
         document.getElementById('cat-toast').classList.add('hidden');
       }
     });
@@ -797,7 +811,7 @@
                 <span class="text-[11px] font-medium text-slate-500">${escapeHtml(q.lesson)}</span>
               </div>
               <button data-flag="${idx}" class="text-xs font-semibold px-2.5 py-1 rounded-lg border shrink-0 ${flagged ? 'bg-amber-100 border-amber-300 text-amber-800' : 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50'}">
-                ${flagged ? '🚩 Đã cắm cờ' : '🏳 Cắm cờ'}
+                ${flagged ? 'Đã cắm cờ' : 'Cắm cờ'}
               </button>
             </div>
             <div class="mt-3 text-sm sm:text-base font-medium text-slate-900 whitespace-pre-line leading-relaxed">${escapeHtml(q.q)}</div>
@@ -820,7 +834,7 @@
           const idx = Number(btn.getAttribute('data-qidx'));
           state.answers[idx] = btn.getAttribute('data-opt');
           if (state.mode === 'practice') {
-            if (isCorrect(idx)) showCat(pickCat('correct'), 'Đỉnh quá! 💖', 'Chuẩn không cần chỉnh, tiếp tục phát huy!');
+            if (isCorrect(idx)) showCat(pickCat('correct'), 'Đỉnh quá!', 'Chuẩn không cần chỉnh, tiếp tục phát huy!');
             else showCat(pickCat('wrong'), 'Huhu sai mất rồi…', 'Đừng buồn nha, xem lại đáp án đúng ở dưới nè!');
           }
           renderQuestions(idx);
@@ -1566,7 +1580,7 @@ document.getElementById('btn-parse-upload').addEventListener('click',()=>{
     function show(user){
       $('login-view').classList.toggle('hidden',!!user);
       ['home-navbar','home-view'].forEach(i=>$(i).classList.toggle('hidden',!user));
-      if(user){state.studentName=user.name;$('student-name').value=user.name;$('hm-hello').textContent=user.name+' ơi, mèo đang nhìn đó';renderSetup();
+      if(user){state.studentName=user.name;$('student-name').value=user.name;$('hm-hello').textContent='Chào '+user.name;renderSetup();
         const code=new URLSearchParams(location.search).get('code'); if(code){$('join-code').value=code;joinExam(code);} }
     }
     async function api(body){
