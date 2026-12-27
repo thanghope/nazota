@@ -137,6 +137,51 @@
     .hv-panel h3{font-weight:800}.hv-panel .hv-card>p{font-size:14px;color:#666c85;margin:4px 0 12px;overflow-wrap:anywhere}
     .hv-panel .hv-join input{flex:1;min-width:0}
     #share-msg{margin-top:10px}
+    #home-view{background:linear-gradient(180deg,#e8eefc,#f5f6fb 420px)}
+    #home-view.fest{background:linear-gradient(180deg,#fde8e4,#fff8ec 480px)}
+    .hv{position:relative}
+    .hv-top{position:relative;overflow:hidden;background:linear-gradient(120deg,#16324f,#2f6391);color:#fff;padding:24px;border-radius:18px}
+    .hv-top h2{font-size:28px}.hv-top p{color:#e3ecf7}
+    .hv-join,.hv-top .hv-join{color:inherit}.hv-join input{color:#0f172a;background:#fff}
+    .fest .hv-top{background:linear-gradient(120deg,#8f1020,#c8202f 60%,#14573a)}
+    .fest .hv-top::after{content:"🎄 🎁 🧧 🌸";position:absolute;right:20px;bottom:8px;font-size:38px;letter-spacing:6px;pointer-events:none}
+    .hv-top>div{position:relative;z-index:1}.fest .hv-top{padding-bottom:58px}
+    .deco{display:none}.fest .deco{display:inline-block;background:#ffe08a;color:#7a0d18!important;font-weight:800;font-size:13px;border-radius:99px;padding:4px 12px;margin-bottom:8px}
+    .lights{display:none;grid-column:1/-1;justify-content:space-between;border-top:2px solid #35503f;margin-bottom:-6px}
+    .fest .lights{display:flex}
+    .lights i{width:10px;height:15px;border-radius:50%;background:#e0303f;margin-top:-1px;animation:tw 1.6s infinite alternate}
+    .lights i:nth-child(3n+2){background:#f4b400;animation-delay:.5s}.lights i:nth-child(3n){background:#1f9d63;animation-delay:1s}
+    @keyframes tw{to{opacity:.35}}
+    .fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:20;display:none}.fest .fx{display:block}
+    .fx span{position:absolute;top:-30px;opacity:.75;animation:fall linear infinite}
+    @keyframes fall{to{transform:translate(40px,110vh) rotate(360deg)}}
+    .hv-card{border-radius:16px;box-shadow:0 8px 24px -18px rgba(22,50,79,.35)}
+    .fest .hv-card{border-color:#f1d9c4}
+    .fest .hv-head h3 b,.fest .hv-menu button[aria-current],.fest .hm-btn{background:#b3172a}
+    #subject-tabs>button,#scope-grid>button{min-height:52px;border-radius:12px}
+    #subject-tabs>button:hover,#scope-grid>button:hover{border-color:#2f6391}
+    #m-start{display:none}
+    @media(prefers-reduced-motion:reduce){.fx{display:none!important}.lights i{animation:none}}
+    @media(max-width:860px){
+      #home-view{padding-bottom:150px}
+      .hv-card{padding:14px}.hv-top{padding:16px}.hv-top h2{font-size:22px}
+      .fest .hv-top{padding-bottom:46px}.fest .hv-top::after{font-size:26px}
+      .hv-top .hv-join{width:100%}.hv-join input{flex:1;min-width:0}
+      .lights i:nth-child(n+11){display:none}
+      .hv-menu{position:fixed;left:0;right:0;bottom:0;z-index:40;border-radius:16px 16px 0 0;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+      .hv-menu button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px;font-size:12px}
+      .hv-menu button span{font-size:18px}
+      #m-start:not([hidden]){display:block;position:fixed;left:12px;right:12px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:39;padding:13px;border-radius:12px;background:#1d4e79;color:#fff;font-weight:800;box-shadow:0 8px 20px -8px #0008}
+      .fest #m-start{background:#b3172a}
+      body:has(#home-view:not(.hidden)) #cat-toast{bottom:140px}
+    }
+    .smart{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,2.4fr);gap:10px}
+    .smart>div{background:#fff;border:1px solid #e2e4ee;border-radius:14px;padding:12px 16px}
+    .smart small{display:block;font-size:12px;color:#666c85}.smart b{font-size:24px;color:#1d4e79}
+    .smart .tip p{font-size:14px;font-weight:600;margin:2px 0 6px}
+    .badge{display:inline-block;margin-top:6px;font-size:11px;font-weight:700;border-radius:99px;padding:2px 8px}
+    .badge.good{background:#dcf5e7;color:#14613d}.badge.mid{background:#fdf0cd;color:#7a5300}.badge.low{background:#fde2e2;color:#9b1c1c}
+    @media(max-width:860px){.smart{grid-template-columns:repeat(3,minmax(0,1fr))}.smart .tip{grid-column:1/-1}}
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -182,6 +227,7 @@
         <button id="btn-cat-toggle" class="flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-pink-50 text-pink-600 border border-pink-200 transition" title="Bật/tắt hiệu ứng mèo cute">
           <span class="hidden sm:inline">Mèo: Bật</span>
         </button>
+        <button id="btn-fest" type="button" aria-pressed="true" class="ed-btn" style="padding:5px 10px;font-size:12px;white-space:nowrap">🎄 Lễ: Bật</button>
         <button id="btn-logout" class="text-sm text-slate-600 px-2">Đăng xuất</button>
         <button id="btn-history" class="flex items-center gap-1.5 text-xs sm:text-sm font-medium text-slate-600 hover:text-blue-600 px-3 py-1.5 rounded-lg hover:bg-slate-50 transition shrink-0">
         <span>Lịch sử làm bài</span>
@@ -192,16 +238,19 @@
 
   <!-- HOME / SETUP VIEW (Matches Azota screenshot style) -->
   <main id="home-view" class="hidden flex-1 px-3 sm:px-6 py-5 sm:py-8">
+<div class="fx" id="fx" aria-hidden="true"></div>
 <div class="hv">
+  <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <div class="hv-top">
-    <div><h2 id="hm-hello">Chào bạn</h2><p>Đề cương cuối kì 1, lớp 12. Chọn 3 bước rồi bắt đầu.</p></div>
+    <div><p class="deco" id="tet-count"></p><h2 id="hm-hello">Chào bạn</h2><p>Đề cương cuối kì 1, lớp 12. Chọn 3 bước rồi bắt đầu.</p></div>
     
   </div>
+  <button type="button" id="m-start" data-panel="study">Bắt đầu làm bài</button>
   <nav class="hv-menu" aria-label="Khu vực">
-    <button type="button" data-tab="study" aria-current="page">Ôn tập</button>
-    <button type="button" data-tab="group">Làm chung</button>
-    <button type="button" data-tab="bank">Kho đề</button>
-    <button type="button" id="menu-history">Lịch sử</button>
+    <button type="button" data-tab="study" aria-current="page"><span aria-hidden="true">📝</span> Ôn tập</button>
+    <button type="button" data-tab="group"><span aria-hidden="true">👥</span> Làm chung</button>
+    <button type="button" data-tab="bank"><span aria-hidden="true">📚</span> Kho đề</button>
+    <button type="button" id="menu-history"><span aria-hidden="true">🕘</span> Lịch sử</button>
   </nav>
   <div class="hv-panel" data-panel="group" hidden>
     <section class="hv-card"><h3>Vào bài bằng mã</h3><p>Nhập mã 6 ký tự bạn bè hoặc thầy cô gửi.</p><form id="join-form" class="hv-join"><input id="join-code" maxlength="6" placeholder="VD: K7M2QP" aria-label="Mã bài" autocomplete="off"><button class="hm-btn">Tìm bài</button><p id="join-msg" role="status"></p></form></section>
@@ -210,6 +259,12 @@
   <div class="hv-panel" data-panel="bank" hidden>
     <section class="hv-card"><h3>Thêm đề mới</h3><p>Nhận file .docx hoặc .txt.</p><button id="btn-open-upload" class="ed-btn">Tải đề lên</button></section>
     <section class="hv-card"><h3>Kiểm tra đáp án</h3><p>Đề đang chọn: <b id="bank-what"></b></p><button id="btn-review-bank" class="ed-btn">Mở bản rà soát</button></section>
+  </div>
+  <div class="smart" data-panel="study">
+    <div><small>Lượt đã làm</small><b id="st-n">0</b></div>
+    <div><small>Điểm trung bình</small><b id="st-avg">–</b></div>
+    <div><small>Điểm cao nhất</small><b id="st-max">–</b></div>
+    <div class="tip"><small>Gợi ý cho bạn</small><p id="st-tip"></p><button type="button" id="st-go" class="ed-btn" hidden>Chọn bài này</button></div>
   </div>
   <div class="hv-main" data-panel="study">
     <section class="hv-card">
@@ -555,6 +610,32 @@
       return '';
     }
 
+    let lastPick = null;
+    try { lastPick = JSON.parse(localStorage.getItem('nz_pick') || 'null'); } catch (e) {}
+
+    function renderStats(sub) {
+      const list = state.history.filter(h => h.subject === sub.title);
+      const scores = list.map(h => Number(h.score));
+      const set = (id, v) => document.getElementById(id).textContent = v;
+      set('st-n', list.length);
+      set('st-avg', list.length ? (scores.reduce((a, b) => a + b, 0) / list.length).toFixed(1) : '–');
+      set('st-max', list.length ? Math.max(...scores).toFixed(1) : '–');
+      // điểm lần gần nhất của từng bài (lịch sử xếp mới nhất trước)
+      const rows = getLessons(state.selectedSubject).map(ls => ({ ls, last: list.find(h => h.scope === shortLessonTitle(ls)) }));
+      document.querySelectorAll('#scope-grid [data-scope]').forEach(b => {
+        const r = rows.find(x => x.ls === b.dataset.scope);
+        if (r && r.last) b.insertAdjacentHTML('beforeend', `<span class="badge ${r.last.score >= 8 ? 'good' : r.last.score >= 5 ? 'mid' : 'low'}">Gần nhất: ${Number(r.last.score)}</span>`);
+      });
+      const weak = rows.filter(r => r.last && r.last.score < 8).sort((a, b) => a.last.score - b.last.score)[0];
+      const fresh = rows.find(r => !r.last);
+      const pick = weak || fresh;
+      set('st-tip', weak ? `Ôn lại ${shortLessonTitle(weak.ls)}, lần gần nhất được ${weak.last.score} điểm.`
+        : fresh ? `Bạn chưa làm riêng ${shortLessonTitle(fresh.ls)}.` : 'Các bài đều từ 8 điểm. Thử đề Tất cả nhé.');
+      const go = document.getElementById('st-go');
+      go.hidden = !pick;
+      go.onclick = () => { state.selectedScope = pick.ls; renderSetup(); };
+    }
+
     function renderSetup() {
       const sub = EXAM_DATA[state.selectedSubject];
       document.getElementById('nav-subject-badge').textContent = sub.title;
@@ -614,6 +695,9 @@
 
       document.getElementById('bank-what').textContent = sub.title;
       document.getElementById('share-what').textContent = sub.title + ' (' + (state.selectedScope === 'ALL' ? 'tất cả các bài' : state.selectedScope) + ')';
+
+      renderStats(sub);
+      try { localStorage.setItem('nz_pick', JSON.stringify({ s: state.selectedSubject, c: state.selectedScope, m: state.mode })); } catch (e) {}
 
       // Mode styling
       const me = document.getElementById('mode-exam');
@@ -947,6 +1031,7 @@
         time: formatTime(state.elapsedSeconds),
         date: new Date().toLocaleString('vi-VN')
       });
+      renderSetup();
 
       document.getElementById('res-score').textContent = score.toFixed(1);
       const rCat = document.getElementById('res-cat-img');
@@ -1021,6 +1106,7 @@
     document.getElementById('btn-clear-history').addEventListener('click', () => {
       state.history = [];
       try { localStorage.removeItem('azota12_history'); } catch (e) {}
+      renderSetup();
       renderHistory();
     });
 
@@ -1580,7 +1666,9 @@ document.getElementById('btn-parse-upload').addEventListener('click',()=>{
     function show(user){
       $('login-view').classList.toggle('hidden',!!user);
       ['home-navbar','home-view'].forEach(i=>$(i).classList.toggle('hidden',!user));
-      if(user){state.studentName=user.name;$('student-name').value=user.name;$('hm-hello').textContent='Chào '+user.name;renderSetup();
+      if(user){state.studentName=user.name;$('student-name').value=user.name;$('hm-hello').textContent='Chào '+user.name;
+        if(lastPick&&EXAM_DATA[lastPick.s]){state.selectedSubject=lastPick.s;state.selectedScope=lastPick.c;state.mode=lastPick.m;$('opt-time').value=String(EXAM_DATA[lastPick.s].defaultMinutes);}
+        renderSetup();
         const code=new URLSearchParams(location.search).get('code'); if(code){$('join-code').value=code;joinExam(code);} }
     }
     async function api(body){
@@ -1612,6 +1700,24 @@ document.getElementById('btn-parse-upload').addEventListener('click',()=>{
     }
     document.querySelectorAll('.hv-menu [data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
     $('menu-history').addEventListener('click',()=>$('btn-history').click());
+    $('m-start').addEventListener('click',()=>$('btn-start').click());
+    const fx=$('fx');
+    for(let i=0;i<(innerWidth<640?14:28);i++){
+      const e=document.createElement('span');e.textContent=['❄️','❄️','🌸','🌼'][i%4];
+      e.style.cssText=`left:${Math.random()*100}%;font-size:${10+Math.random()*10}px;animation-duration:${9+Math.random()*9}s;animation-delay:-${Math.random()*15}s`;
+      fx.appendChild(e);
+    }
+    const days=Math.ceil((new Date(2027,1,6)-new Date())/864e5);
+    $('tet-count').textContent=days>0?`🎊 Còn ${days} ngày nữa là Tết Đinh Mùi`:'🎊 Chúc mừng năm mới';
+    function setFest(on){
+      $('home-view').classList.toggle('fest',on);
+      $('btn-fest').textContent=on?'🎄 Lễ: Bật':'🎄 Lễ: Tắt';
+      $('btn-fest').setAttribute('aria-pressed',on);
+      try{localStorage.setItem('nz_fest',on?'1':'0');}catch(e){}
+    }
+    let fest=true;try{fest=localStorage.getItem('nz_fest')!=='0';}catch(e){}
+    setFest(fest);
+    $('btn-fest').addEventListener('click',()=>setFest(!$('home-view').classList.contains('fest')));
     $('join-form').addEventListener('submit',e=>{e.preventDefault();joinExam($('join-code').value);});
     $('btn-share').addEventListener('click',async()=>{
       const sub=EXAM_DATA[state.selectedSubject], btn=$('btn-share'), msg=$('share-msg');
