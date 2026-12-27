@@ -182,6 +182,32 @@
     .badge{display:inline-block;margin-top:6px;font-size:11px;font-weight:700;border-radius:99px;padding:2px 8px}
     .badge.good{background:#dcf5e7;color:#14613d}.badge.mid{background:#fdf0cd;color:#7a5300}.badge.low{background:#fde2e2;color:#9b1c1c}
     @media(max-width:860px){.smart{grid-template-columns:repeat(3,minmax(0,1fr))}.smart .tip{grid-column:1/-1}}
+    /* kiểu vở học sinh */
+    #home-view,#home-view.fest{background:#fbfaf6 repeating-linear-gradient(transparent 0 31px,#e3eaf2 31px 32px)}
+    .hv-top,.fest .hv-top{background:#fff;color:#1b2a41;border:1.5px solid #1b2a41;border-radius:4px;justify-content:flex-start;padding:16px 20px;box-shadow:5px 5px 0 #1b2a41}
+    .fest .hv-top{box-shadow:5px 5px 0 #b3172a;padding-bottom:16px}.fest .hv-top::after{content:none}
+    .hv-top p{color:#56627a}.hello{flex:1;min-width:180px}
+    .mascot{width:84px;height:84px;object-fit:cover;border-radius:4px;transform:rotate(-4deg);border:4px solid #fff;box-shadow:0 1px 6px #0004}
+    .fest .deco{background:none;padding:0;border-radius:0;color:#b3172a!important}
+    .hv-card,.fest .hv-card,.smart>div{border:1px solid #c9d2df;border-radius:4px;box-shadow:none}
+    .hv-main{gap:0;background:#fff;border:1px solid #c9d2df;border-radius:4px}
+    .hv-main>.hv-card{border:0;border-bottom:1px solid #c9d2df;border-radius:0}.hv-main>.hv-card:last-child{border-bottom:0}
+    .hv-head h3 b,.fest .hv-head h3 b{background:none!important;color:#b3172a;font-size:20px;width:auto}
+    .hv-head h3 b::after{content:"."}
+    .hv-menu{background:#fbfaf6;border:0;border-bottom:2px solid #1b2a41;border-radius:0;padding:0}
+    .hv-menu button{flex:0 0 auto;border-radius:4px 4px 0 0;padding:10px 20px}
+    .smart{gap:0;background:#fff}.smart>div{border-radius:0;margin:0 -1px -1px 0}
+    #subject-tabs>button,#scope-grid>button,#mode-exam,#mode-practice,.hm-btn,.ed-btn,.ed-in{border-radius:4px}
+    #mode-exam>div:first-child,#mode-practice>div:first-child{display:none}
+    .badge{border-radius:2px}
+    .fx span{border-radius:50%;background:#b9cbe0}.fx .dao{background:#ee8fa8;border-radius:60% 0}.fx .mai{background:#eeb70f;border-radius:60% 0}
+    @media(max-width:860px){
+      .mascot{width:56px;height:56px}
+      .hv-menu{border-top:2px solid #1b2a41;border-bottom:0;border-radius:0;background:#fff}
+      .hv-menu button{flex:1;border-radius:4px;padding:12px 2px;font-size:13px}
+      #m-start:not([hidden]){border-radius:4px;box-shadow:none;bottom:calc(64px + env(safe-area-inset-bottom))}
+      .hv-top,.fest .hv-top{padding:12px}
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -227,7 +253,7 @@
         <button id="btn-cat-toggle" class="flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-pink-50 text-pink-600 border border-pink-200 transition" title="Bật/tắt hiệu ứng mèo cute">
           <span class="hidden sm:inline">Mèo: Bật</span>
         </button>
-        <button id="btn-fest" type="button" aria-pressed="true" class="ed-btn" style="padding:5px 10px;font-size:12px;white-space:nowrap">🎄 Lễ: Bật</button>
+        <button id="btn-fest" type="button" aria-pressed="true" class="ed-btn" style="padding:5px 10px;font-size:12px;white-space:nowrap">Trang trí: bật</button>
         <button id="btn-logout" class="text-sm text-slate-600 px-2">Đăng xuất</button>
         <button id="btn-history" class="flex items-center gap-1.5 text-xs sm:text-sm font-medium text-slate-600 hover:text-blue-600 px-3 py-1.5 rounded-lg hover:bg-slate-50 transition shrink-0">
         <span>Lịch sử làm bài</span>
@@ -242,15 +268,15 @@
 <div class="hv">
   <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <div class="hv-top">
-    <div><p class="deco" id="tet-count"></p><h2 id="hm-hello">Chào bạn</h2><p>Đề cương cuối kì 1, lớp 12. Chọn 3 bước rồi bắt đầu.</p></div>
+    <img class="mascot" data-cat="bear_hat" alt="Mèo đội mũ gấu"><div class="hello"><p class="deco" id="tet-count"></p><h2 id="hm-hello">Chào bạn</h2><p>Đề cương cuối kì 1, lớp 12. Làm vài câu cho nóng máy nha.</p></div>
     
   </div>
   <button type="button" id="m-start" data-panel="study">Bắt đầu làm bài</button>
   <nav class="hv-menu" aria-label="Khu vực">
-    <button type="button" data-tab="study" aria-current="page"><span aria-hidden="true">📝</span> Ôn tập</button>
-    <button type="button" data-tab="group"><span aria-hidden="true">👥</span> Làm chung</button>
-    <button type="button" data-tab="bank"><span aria-hidden="true">📚</span> Kho đề</button>
-    <button type="button" id="menu-history"><span aria-hidden="true">🕘</span> Lịch sử</button>
+    <button type="button" data-tab="study" aria-current="page">Ôn tập</button>
+    <button type="button" data-tab="group">Làm chung</button>
+    <button type="button" data-tab="bank">Kho đề</button>
+    <button type="button" id="menu-history">Lịch sử</button>
   </nav>
   <div class="hv-panel" data-panel="group" hidden>
     <section class="hv-card"><h3>Vào bài bằng mã</h3><p>Nhập mã 6 ký tự bạn bè hoặc thầy cô gửi.</p><form id="join-form" class="hv-join"><input id="join-code" maxlength="6" placeholder="VD: K7M2QP" aria-label="Mã bài" autocomplete="off"><button class="hm-btn">Tìm bài</button><p id="join-msg" role="status"></p></form></section>
@@ -264,7 +290,7 @@
     <div><small>Lượt đã làm</small><b id="st-n">0</b></div>
     <div><small>Điểm trung bình</small><b id="st-avg">–</b></div>
     <div><small>Điểm cao nhất</small><b id="st-max">–</b></div>
-    <div class="tip"><small>Gợi ý cho bạn</small><p id="st-tip"></p><button type="button" id="st-go" class="ed-btn" hidden>Chọn bài này</button></div>
+    <div class="tip"><small>Nên ôn tiếp</small><p id="st-tip"></p><button type="button" id="st-go" class="ed-btn" hidden>Chọn bài này</button></div>
   </div>
   <div class="hv-main" data-panel="study">
     <section class="hv-card">
@@ -308,7 +334,7 @@
     <button id="btn-start" class="hm-btn hv-start">Bắt đầu làm bài</button>
     
     
-    <p class="text-xs text-slate-500">Mẹo: bấm nút cờ 🚩 để đánh dấu câu phân vân.</p>
+    <p class="text-xs text-slate-500">Câu nào còn phân vân thì cắm cờ, lát quay lại.</p>
   </aside>
 </div>
   </main>
@@ -1703,15 +1729,15 @@ document.getElementById('btn-parse-upload').addEventListener('click',()=>{
     $('m-start').addEventListener('click',()=>$('btn-start').click());
     const fx=$('fx');
     for(let i=0;i<(innerWidth<640?14:28);i++){
-      const e=document.createElement('span');e.textContent=['❄️','❄️','🌸','🌼'][i%4];
-      e.style.cssText=`left:${Math.random()*100}%;font-size:${10+Math.random()*10}px;animation-duration:${9+Math.random()*9}s;animation-delay:-${Math.random()*15}s`;
+      const e=document.createElement('span');e.className=i%4<2?'snow':i%4===2?'dao':'mai';
+      e.style.cssText=`left:${Math.random()*100}%;width:${6+Math.random()*5}px;aspect-ratio:1;animation-duration:${9+Math.random()*9}s;animation-delay:-${Math.random()*15}s`;
       fx.appendChild(e);
     }
     const days=Math.ceil((new Date(2027,1,6)-new Date())/864e5);
-    $('tet-count').textContent=days>0?`🎊 Còn ${days} ngày nữa là Tết Đinh Mùi`:'🎊 Chúc mừng năm mới';
+    $('tet-count').textContent=days>0?`Còn ${days} ngày nữa tới Tết`:'Chúc mừng năm mới';
     function setFest(on){
       $('home-view').classList.toggle('fest',on);
-      $('btn-fest').textContent=on?'🎄 Lễ: Bật':'🎄 Lễ: Tắt';
+      $('btn-fest').textContent=on?'Trang trí: bật':'Trang trí: tắt';
       $('btn-fest').setAttribute('aria-pressed',on);
       try{localStorage.setItem('nz_fest',on?'1':'0');}catch(e){}
     }
