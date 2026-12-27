@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AZOTA Ôn Tập - Cuối Kì 1 Lớp 12</title>
+  <title>NAZOTA Ôn Tập - Cuối Kì 1 Lớp 12</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -101,7 +101,7 @@
             <button id="mode-exam" class="mode-card flex items-start gap-3.5 p-4 rounded-xl border-2 border-blue-500 bg-blue-50/40 text-left">
               <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center text-lg shrink-0 shadow-sm">📄</div>
               <div>
-                <div class="text-sm font-bold text-slate-900">Thi thử (Chuẩn Azota)</div>
+                <div class="text-sm font-bold text-slate-900">Thi thử (Chuẩn NAzota)</div>
                 <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">Tính giờ đếm ngược, nộp bài mới chấm điểm và hiện đáp án chi tiết.</p>
               </div>
             </button>
@@ -548,7 +548,7 @@
       document.getElementById('exam-title').textContent = `${sub.title} (${state.questions.length} câu)`;
       document.getElementById('exam-subtitle').textContent =
         (state.studentName ? `Thí sinh: ${state.studentName} • ` : '') +
-        (state.mode === 'exam' ? 'Thi thử (Chuẩn Azota)' : 'Luyện tập (Biết đáp án ngay)');
+        (state.mode === 'exam' ? 'Thi thử (Chuẩn NAzota)' : 'Luyện tập (Biết đáp án ngay)');
       document.getElementById('result-banner').classList.add('hidden');
       document.getElementById('btn-submit-top').classList.toggle('hidden', state.mode === 'practice');
       document.getElementById('btn-submit-side').classList.toggle('hidden', state.mode === 'practice');
