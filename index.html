@@ -1295,23 +1295,31 @@ function parseExamParagraphs(paragraphs, titleName = 'Đề tải lên') {
       return {t, marks:marks.slice(start,start+t.length)};
     });
   }
-  function optionTokens(t) {
-    const re=/(^|[ \t]+)(\*?)([A-Da-f])[.)][ \t]*/g;
-    const out=[]; let m;
-    while ((m=re.exec(t))) {
-      const at=m.index+m[1].length;
-      // Ignore letters embedded in words and require ordered labels below.
-      out.push({at, end:re.lastIndex, label:m[3], star:!!m[2]});
-    }
-    // A single parenthesized allele such as "(A, a)" is not an item label.
-    if (out.length && out[0].at > 0) {
-      const first=out[0].label;
-      const next=out[1]?.label;
-      const consecutive=next && next.charCodeAt(0)===first.charCodeAt(0)+1;
-      if (!consecutive) return [];
-    }
-    return out;
+ function optionTokens(t) {
+  const out = [];
+  // Hỗ trợ dạng A. / a) / *B.
+  const re = /(^|[ \t]+)(\*?)([A-Da-f])[.)][ \t]*/g;
+  let m;
+  while ((m = re.exec(t))) {
+    const at = m.index + m[1].length;
+    out.push({ at, end: re.lastIndex, label: m[3], star: !!m[2] });
   }
+  if (out.length && out[0].at > 0) {
+    const first = out[0].label;
+    const next = out[1]?.label;
+    const consecutive = next && next.charCodeAt(0) === first.charCodeAt(0) + 1;
+    if (!consecutive) return [];
+  }
+  // Hỗ trợ dạng (1) / (2) / (3) / (4) ở đầu dòng cho câu Đúng/Sai thí nghiệm
+  if (!out.length) {
+    const nm = t.match(/^(\*?)\(\s*([1-5])\s*\)[.)]?[ \t]*/);
+    if (nm) {
+      const letter = 'abcde'[Number(nm[2]) - 1];
+      out.push({ at: 0, end: nm[0].length, label: letter, star: !!nm[1] });
+    }
+  }
+  return out;
+}
   function hasOptions() { return current && (Object.keys(current.opts).length || current.items.length); }
   function addLine(t, marks, isQuestion = false) {
     let tokens=optionTokens(t);
@@ -1394,19 +1402,33 @@ function parseExamParagraphs(paragraphs, titleName = 'Đề tải lên') {
         section=/dung[\s–-]*sai/.test(f)?'tf':/tra loi ngan/.test(f)?'short':'mcq';
         continue;
       }
-      const key=t.match(/^\*?\s*(?:Đáp\s*án|ĐA)\s*[:：]\s*(.*)/iu);
-      if (key && current) {
-        const v=clean(key[1]);
-        if (current.type==='tf' && current.items.length) {
-          const values=fold(v).match(/\b(?:dung|sai|d|s)\b/g)||[];
-          if(values.length===current.items.length) current.items.forEach((it,j)=>it.explicit=values[j]==='d'||values[j]==='dung');
-        }
-        else if (current.type==='short' || !hasOptions()) { current.type='short'; current.ans=v; }
-        else if (current.type==='mcq') {
-          const letter=v.match(/^[A-E]\b/i); if (letter) current.explicit=letter[0].toUpperCase();
-        }
-        finish(); pending=[]; continue;
-      }
+     const key = t.match(/^\*?\s*(?:Đáp\s*án|ĐA)\s*[:：]\s*(.*)/iu);
+if (key && current) {
+  const v = clean(key[1]);
+  const fv = fold(v);
+  // Bắt kiểu: a-S, b-Đ, c-S, d-Đ hoặc a) Đ, b) S...
+  const pairs = [...fv.matchAll(/([a-e1-5])\s*[\-–:.)]\s*(dung|sai|d|s)\b/g)];
+  if (pairs.length >= 2 && current.items.length) {
+    current.type = 'tf';
+    pairs.forEach(([, lbl, val]) => {
+      const targetLabel = /[1-5]/.test(lbl) ? 'abcde'[Number(lbl) - 1] : lbl.toLowerCase();
+      const it = current.items.find(x => x.label.toLowerCase() === targetLabel);
+      if (it) it.explicit = (val === 'd' || val === 'dung');
+    });
+  } else if (current.type === 'tf' && current.items.length) {
+    const values = fv.match(/\b(?:dung|sai|d|s)\b/g) || [];
+    if (values.length === current.items.length) {
+      current.items.forEach((it, j) => it.explicit = values[j] === 'd' || values[j] === 'dung');
+    }
+  } else if (current.type === 'short' || !hasOptions()) {
+    current.type = 'short';
+    current.ans = v;
+  } else if (current.type === 'mcq') {
+    const letter = v.match(/^[A-E]\b/i);
+    if (letter) current.explicit = letter[0].toUpperCase();
+  }
+  finish(); pending = []; continue;
+}
       const cm=t.match(/^Câu\s*(\d+)\s*[.:)\-]?\s*/iu);
       if (cm) {
         finish(); pending=[]; pendingImages=[];
@@ -1561,8 +1583,13 @@ async function readWordParagraphs(file) {
     const runs=[];
     for(const r of Array.from(p.getElementsByTagName('*')).filter(x=>x.localName==='r')) {
       const pr=Array.from(r.children).find(x=>x.localName==='rPr');
-      const u=pr && all(pr,'u')[0], hi=pr && all(pr,'highlight')[0], col=pr && all(pr,'color')[0];
-      const mark=!!((u && attr(u,'val')!=='none') || (hi && attr(hi,'val')!=='none') || (col && /^(FF0000|C00000|E00000|CC0000)$/i.test(attr(col,'val'))));
+const u=pr && all(pr,'u')[0], hi=pr && all(pr,'highlight')[0], col=pr && all(pr,'color')[0];
+      const mark=!!((u && attr(u,'val')!=='none') || (hi && attr(hi,'val')!=='none') || (col && (c => {
+        const m = String(c || '').match(/^([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i);
+        if (!m) return false;
+        const [r, g, b] = [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)];
+        return r >= 150 && g <= 90 && b <= 90;
+      })(attr(col, 'val'))));
       let t='';
       for(const x of Array.from(r.getElementsByTagName('*'))) {
         if(x.localName==='t') t+=x.textContent;
