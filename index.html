@@ -46,20 +46,48 @@
     .ed-num{position:relative;height:42px;border:1px solid #e2e4ee;border-radius:8px;font-weight:700}
     .ed-num.bad{background:#fff9ed;border-color:#f0cf8a}
     .ed-num.bad::after{content:'!';position:absolute;top:-6px;right:-4px;width:16px;height:16px;border-radius:50%;background:#c97a10;color:#fff;font-size:11px;line-height:16px}
+    .lg-card{width:100%;max-width:880px;display:grid;grid-template-columns:1fr 1.1fr;background:#fff;border:1px solid #dcdef0;border-radius:20px;overflow:hidden;box-shadow:0 24px 60px -24px rgba(55,42,150,.35)}
+    .lg-side{background:#372c96;color:#fff;padding:28px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;gap:20px;text-align:center}
+    .lg-photo img{width:220px;height:220px;object-fit:cover;border-radius:50%;border:6px solid #fff;margin:0 auto}
+    .lg-photo p{display:inline-block;margin-top:16px;background:#fff;color:#372c96;font-weight:700;font-size:14px;padding:8px 16px;border-radius:999px}
+    .lg-dots{display:flex;align-items:center;gap:7px;font-size:13px;color:#cfcbf6}
+    .lg-dots i{width:12px;height:12px;border-radius:50%;border:2px solid #aba3ee}.lg-dots i.on{background:#ffe45c;border-color:#ffe45c}.lg-dots span{margin-left:6px}
+    .lg-in{display:block;width:100%;margin-top:6px;border:1px solid #d5d8e5;border-radius:10px;padding:12px 14px;font-weight:400;background:#fafaff}
+    .lg-in:focus{outline:none;border-color:#5243d0;box-shadow:0 0 0 3px #e4e2fb;background:#fff}
+    .lg-contact{display:flex;align-items:center;gap:10px;border:1px solid #e2e4ee;border-radius:10px;padding:9px 10px;font-weight:700;font-size:13px}
+    .lg-contact:hover{border-color:#5243d0;background:#f5f4fd}
+    .lg-contact b{width:32px;height:32px;flex-shrink:0;border-radius:50%;color:#fff;display:grid;place-items:center;font-size:17px}
+    .lg-contact small{display:block;font-weight:400;color:#666c85}
+    @media(max-width:700px){.lg-card{grid-template-columns:1fr;max-width:420px}.lg-photo img{width:130px;height:130px}.lg-dots{display:none}}
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
   <!-- TOP NAVBAR -->
   <main id="login-view" class="hidden flex-1 flex items-center justify-center p-4">
-<form id="login-form" novalidate class="w-full max-w-sm bg-white border border-slate-200 rounded-2xl p-7 space-y-4">
-  <img data-cat="bear_hat" id="login-cat" alt="Mèo giữ cửa" class="w-32 h-32 object-cover rounded-xl mx-auto">
-  <div class="text-center"><h1 class="text-xl font-bold">Đăng nhập NAZOTA</h1><p id="login-say" class="text-sm text-slate-500">Meo, đăng nhập đi nè!</p></div>
-  <label class="block text-sm font-semibold">Tên đăng nhập<input id="login-user" autocomplete="username" autocapitalize="none" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5 font-normal"></label>
-  <label class="block text-sm font-semibold">Mật khẩu<input id="login-pass" type="password" autocomplete="current-password" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5 font-normal"></label>
-  <p id="login-error" role="alert" class="text-sm text-red-600"></p>
-  <button id="btn-login" class="w-full bg-blue-600 text-white font-bold rounded-xl py-3 disabled:opacity-60">Đăng nhập</button>
-</form></main>
+<div class="lg-card">
+  <div class="lg-side">
+    <div class="font-bold text-lg">NAZOTA Ôn Tập</div>
+    <div class="lg-photo"><img data-cat="bear_hat" id="login-cat" alt="Mèo giữ cửa"><p id="login-say">Meo, đăng nhập đi nè!</p></div>
+    <p class="lg-dots" aria-hidden="true"><i></i><i class="on"></i><i></i><i></i><span>Ôn đúng chỗ, thi tự tin</span></p>
+  </div>
+  <div class="p-7 sm:p-10">
+    <form id="login-form" novalidate class="space-y-4">
+      <div><h1 class="text-2xl font-bold">Đăng nhập</h1><p class="text-sm text-slate-500 mt-1">Dùng tài khoản được quản trị viên cấp.</p></div>
+      <label class="block text-sm font-semibold">Tên đăng nhập<input id="login-user" autocomplete="username" autocapitalize="none" class="lg-in"></label>
+      <label class="block text-sm font-semibold">Mật khẩu<span class="relative block"><input id="login-pass" type="password" autocomplete="current-password" class="lg-in" style="padding-right:64px"><button type="button" id="btn-eye" class="absolute right-2 top-1/2 -translate-y-1/2 mt-0.5 px-2 py-1 text-xs font-bold text-blue-700">Hiện</button></span></label>
+      <p id="login-error" role="alert" class="text-sm text-red-600 empty:hidden"></p>
+      <button id="btn-login" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl py-3.5 disabled:opacity-60">Đăng nhập</button>
+    </form>
+    <div class="mt-7 pt-5 border-t border-slate-200">
+      <p class="text-sm text-slate-500 mb-3">Cần tài khoản, quên mật khẩu hoặc muốn đổi máy? Liên hệ quản trị viên:</p>
+      <div class="grid grid-cols-2 gap-2">
+        <a class="lg-contact" href="https://zalo.me/0898362548" target="_blank" rel="noopener"><b style="background:#0068ff">Z</b><span>Zalo<small>0898 362 548</small></span></a>
+        <a class="lg-contact" href="https://web.facebook.com/hochi69?locale=vi_VN" target="_blank" rel="noopener"><b style="background:#1877f2">f</b><span>Facebook<small>hochi69</small></span></a>
+      </div>
+    </div>
+  </div>
+</div></main>
 <header id="home-navbar" class="hidden bg-white border-b border-slate-200 sticky top-0 z-30">
     <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5 min-w-0">
@@ -1480,6 +1508,12 @@ document.getElementById('btn-parse-upload').addEventListener('click',()=>{
     }
     const mood=(k,t)=>{$('login-cat').src=CAT_IMGS[k];$('login-say').textContent=t;};
     $('login-pass').addEventListener('focus',()=>mood('blanket','Tui trùm mền, không nhìn đâu.'));
+    $('btn-eye').addEventListener('click',()=>{
+      const show=$('login-pass').type==='password';
+      $('login-pass').type=show?'text':'password';
+      $('btn-eye').textContent=show?'Ẩn':'Hiện';
+      mood(show?'shy':'blanket',show?'Ơ, hiện ra hết kìa…':'Tui trùm mền, không nhìn đâu.');
+    });
     $('login-user').addEventListener('focus',()=>mood('heart_paw','Bạn tên gì đó?'));
     $('login-form').addEventListener('submit',async e=>{
       e.preventDefault();
