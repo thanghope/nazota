@@ -208,6 +208,21 @@
       #m-start:not([hidden]){border-radius:4px;box-shadow:none;bottom:calc(64px + env(safe-area-inset-bottom))}
       .hv-top,.fest .hv-top{padding:12px}
     }
+
+    html.dark{color-scheme:dark}
+    html.dark body,html.dark #home-view,html.dark #home-view.fest{background:#12161f;color:#e6e9f0}
+    html.dark #home-view,html.dark #home-view.fest{background:#12161f repeating-linear-gradient(transparent 0 31px,#1d2431 31px 32px)}
+    html.dark header,html.dark .bg-white,html.dark .hv-card,html.dark .hv-main,html.dark .hv-top,html.dark .fest .hv-top,html.dark .smart,html.dark .smart>div,html.dark .hm-box,html.dark .ed-card,html.dark .ed-btn,html.dark .lg-card,html.dark .hv-menu,html.dark #review-overlay,html.dark #cat-toast{background:#1a202c!important;color:#e6e9f0;border-color:#343e52}
+    html.dark .bg-slate-50,html.dark .bg-slate-100,html.dark .bg-slate-200,html.dark .bg-blue-50,html.dark .bg-blue-100,html.dark .bg-emerald-50,html.dark .bg-emerald-100,html.dark .bg-amber-50,html.dark .bg-amber-100,html.dark .bg-red-50,html.dark .bg-red-100,html.dark .bg-rose-50,html.dark .bg-pink-50,html.dark .ex,html.dark .hv-count{background-color:#252d3d!important}
+    html.dark .bg-emerald-50,html.dark .bg-emerald-100{background-color:#16392c!important}
+    html.dark .bg-red-50,html.dark .bg-red-100,html.dark .bg-rose-50{background-color:#43212a!important}
+    html.dark .bg-blue-50,html.dark .bg-blue-100{background-color:#213552!important}
+    html.dark [class*="text-slate-9"],html.dark [class*="text-slate-8"],html.dark [class*="text-slate-7"],html.dark .smart b,html.dark .hv-menu button{color:#e6e9f0}
+    html.dark [class*="text-slate-6"],html.dark [class*="text-slate-5"],html.dark .hv-top p,html.dark .smart small,html.dark #banner-source,html.dark .hv-panel .hv-card>p{color:#a3adc2}
+    html.dark [class*="text-blue-"]{color:#8ec1f0}
+    html.dark [class*="border-slate-"]{border-color:#343e52}
+    html.dark input,html.dark select,html.dark textarea{background:#12161f!important;color:#e6e9f0!important;border-color:#43506a}
+    html.dark .hv-menu button[aria-current],html.dark .hm-btn{color:#fff}
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -246,13 +261,14 @@
             <span class="text-base font-bold text-slate-900">NAZOTA Ôn Tập</span>
             <span id="nav-subject-badge" class="text-[11px] font-semibold bg-blue-50 text-blue-600 px-2.5 py-0.5 rounded-full border border-blue-100 truncate">Tin học 12</span>
           </div>
-          <p class="text-[11px] text-slate-500 truncate">Cuối kì 1 • Lớp 12 • 4 môn học</p>
+          <p class="text-[11px] text-slate-500 truncate">Con mèo kêu sao?</p>
         </div>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
         <button id="btn-cat-toggle" class="flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-pink-50 text-pink-600 border border-pink-200 transition" title="Bật/tắt hiệu ứng mèo cute">
           <span class="hidden sm:inline">Mèo: Bật</span>
         </button>
+        <button id="btn-theme" type="button" class="ed-btn" style="padding:5px 10px;font-size:12px;white-space:nowrap">Nền tối</button>
         <button id="btn-fest" type="button" aria-pressed="true" class="ed-btn" style="padding:5px 10px;font-size:12px;white-space:nowrap">Trang trí: bật</button>
         <button id="btn-logout" class="text-sm text-slate-600 px-2">Đăng xuất</button>
         <button id="btn-history" class="flex items-center gap-1.5 text-xs sm:text-sm font-medium text-slate-600 hover:text-blue-600 px-3 py-1.5 rounded-lg hover:bg-slate-50 transition shrink-0">
@@ -268,7 +284,7 @@
 <div class="hv">
   <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <div class="hv-top">
-    <img class="mascot" data-cat="bear_hat" alt="Mèo đội mũ gấu"><div class="hello"><p class="deco" id="tet-count"></p><h2 id="hm-hello">Chào bạn</h2><p>Đề cương cuối kì 1, lớp 12. Làm vài câu cho nóng máy nha.</p></div>
+    <img class="mascot" data-cat="bear_hat" alt="Mèo đội mũ gấu"><div class="hello"><p class="deco" id="tet-count"></p><h2 id="hm-hello">Chào bạn</h2><p>Làm vài câu cho nóng máy nha.</p></div>
     
   </div>
   <button type="button" id="m-start" data-panel="study">Bắt đầu làm bài</button>
@@ -1744,6 +1760,16 @@ document.getElementById('btn-parse-upload').addEventListener('click',()=>{
     let fest=true;try{fest=localStorage.getItem('nz_fest')!=='0';}catch(e){}
     setFest(fest);
     $('btn-fest').addEventListener('click',()=>setFest(!$('home-view').classList.contains('fest')));
+    function setTheme(dark){
+      document.documentElement.classList.toggle('dark',dark);
+      $('btn-theme').textContent=dark?'Nền sáng':'Nền tối';
+    }
+    let theme=null;try{theme=localStorage.getItem('nz_theme');}catch(e){}
+    setTheme(theme?theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches);
+    $('btn-theme').addEventListener('click',()=>{
+      const dark=!document.documentElement.classList.contains('dark');setTheme(dark);
+      try{localStorage.setItem('nz_theme',dark?'dark':'light');}catch(e){}
+    });
     $('join-form').addEventListener('submit',e=>{e.preventDefault();joinExam($('join-code').value);});
     $('btn-share').addEventListener('click',async()=>{
       const sub=EXAM_DATA[state.selectedSubject], btn=$('btn-share'), msg=$('share-msg');
