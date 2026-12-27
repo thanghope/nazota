@@ -711,6 +711,47 @@ html.dark ::-webkit-scrollbar-track{background:var(--bg)}
       go.onclick = () => { state.selectedScope = pick.ls; renderSetup(); };
     }
 
+    const SUBJECTS = Object.keys(EXAM_DATA);
+    SUBJECTS.forEach(k => Object.assign(EXAM_DATA[k], { subject: k, grade: '12' }));
+    const SUBJECT_NAMES = Object.fromEntries(SUBJECTS.map(k => [k, EXAM_DATA[k].title.replace(/ 12$/, '')]));
+    (window.EXTRA_EXAMS || []).forEach(e => EXAM_DATA[e.id] = e);
+    let viewGrade = null, viewSubject = null, shownExam = null;
+
+    function selectExam(id) {
+      state.selectedSubject = id; state.selectedScope = 'ALL';
+      document.getElementById('opt-time').value = String(EXAM_DATA[id].defaultMinutes);
+      renderSetup();
+    }
+
+    function renderTabs() {
+      const cur = EXAM_DATA[state.selectedSubject];
+      if (!cur.subject) Object.assign(cur, { subject: viewSubject || SUBJECTS[0], grade: viewGrade || '12' });
+      if (shownExam !== cur.id) { shownExam = cur.id; viewGrade = cur.grade; viewSubject = cur.subject; }
+      const examsOf = k => Object.values(EXAM_DATA).filter(e => e.subject === k && e.grade === viewGrade && e.questions.length);
+      const btn = (attr, on, label) => `<button type="button" ${attr} class="px-3 py-2.5 rounded-xl border text-xs sm:text-sm font-bold transition ${on ? 'border-blue-600 bg-blue-50 text-blue-700 shadow-sm' : 'border-slate-200 bg-white text-slate-600'}">${label}</button>`;
+      const list = examsOf(viewSubject);
+      const el = document.getElementById('subject-tabs');
+      el.innerHTML =
+        `<div class="col-span-full flex gap-2">${['10', '11', '12'].map(g => btn(`data-grade="${g}"`, g === viewGrade, 'Lớp ' + g)).join('')}</div>` +
+        SUBJECTS.map(k => btn(`data-sub="${k}"`, k === viewSubject, `${escapeHtml(SUBJECT_NAMES[k])} <span class="font-medium opacity-75">(${examsOf(k).length} đề)</span>`)).join('') +
+        `<div class="col-span-full flex flex-wrap gap-2 pt-1">${list.length
+          ? list.map(e => btn(`data-exam="${e.id}"`, e.id === cur.id, `${escapeHtml(e.title)} · ${e.questions.length} câu`)).join('')
+          : '<p class="text-sm text-slate-500">Chưa có đề cho môn này. Bấm tải đề lên để thêm.</p>'}</div>`;
+      const pickFirst = () => { const first = examsOf(viewSubject)[0]; if (first) selectExam(first.id); else renderTabs(); };
+      el.querySelectorAll('[data-grade]').forEach(b => b.onclick = () => { viewGrade = b.dataset.grade; pickFirst(); });
+      el.querySelectorAll('[data-sub]').forEach(b => b.onclick = () => { viewSubject = b.dataset.sub; pickFirst(); });
+      el.querySelectorAll('[data-exam]').forEach(b => b.onclick = () => selectExam(b.dataset.exam));
+      const edited = SUBJECTS.includes(cur.id) && localStorage.getItem('nazota12_bank_' + cur.id);
+      if (list.includes(cur) && (cur.uploaded || edited)) {
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'col-span-full justify-self-start text-sm font-bold text-red-600 underline';
+        del.textContent = cur.uploaded ? `Xóa đề “${cur.title}”` : `Bỏ phần đã thêm, sửa trong “${cur.title}”`;
+        del.onclick = () => deleteExam(cur);
+        el.append(del);
+      }
+    }
+
     function renderSetup() {
       const sub = EXAM_DATA[state.selectedSubject];
       document.getElementById('nav-subject-badge').textContent = sub.title;
@@ -718,23 +759,8 @@ html.dark ::-webkit-scrollbar-track{background:var(--bg)}
       document.getElementById('banner-title').textContent = sub.heading;
       document.getElementById('banner-desc').textContent = sub.desc;
 
-      // Subject tabs
-      const tabsEl = document.getElementById('subject-tabs');
-      tabsEl.innerHTML = Object.values(EXAM_DATA).map(s => {
-        const active = s.id === state.selectedSubject;
-        return `<button data-sub="${s.id}" class="px-3 py-2.5 rounded-xl border text-xs sm:text-sm font-bold transition ${active ? 'border-blue-600 bg-blue-50 text-blue-700 shadow-sm' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'}">
-          ${escapeHtml(s.title)} <span class="font-medium opacity-75">(${s.questions.length})</span>
-        </button>`;
-      }).join('');
-      tabsEl.querySelectorAll('[data-sub]').forEach(b => {
-        b.addEventListener('click', () => {
-          state.selectedSubject = b.getAttribute('data-sub');
-          state.selectedScope = 'ALL';
-          document.getElementById('opt-time').value = String(EXAM_DATA[state.selectedSubject].defaultMinutes);
-      
-    renderSetup();
-        });
-      });
+      // Lớp -> Môn -> Đề
+      renderTabs();
 
       // Scope cards
       const lessons = getLessons(state.selectedSubject);
@@ -1557,6 +1583,8 @@ function openAnswerReview(questions, context) {
   document.getElementById('review-name').value=context.kind==='bank'?EXAM_DATA[context.subject].title:String(context.name).replace(/\.(docx|txt|md)$/i,'');
   renderAnswerReview();
   pick.hidden=context.kind==='bank';
+gradePick.hidden=pick.hidden;
+if(!pick.hidden){pick.value=viewSubject||SUBJECTS[0];gradePick.value=viewGrade||'12';}
   document.getElementById('review-overlay').classList.remove('hidden');
   document.getElementById('review-overlay').scrollTop=0;
 }
@@ -1671,13 +1699,13 @@ document.getElementById('review-save').addEventListener('click',()=>{
     const sub=EXAM_DATA[ctx.subject];
     sub.questions=ctx.questions;
     if(name && name!==sub.title) { sub.title=sub.heading=name; try { localStorage.setItem('nazota12_title_'+ctx.subject,name); } catch(e) {} }
-    try { localStorage.setItem('nazota12_bank_'+ctx.subject,JSON.stringify(ctx.questions)); } catch(e) { alert('Trình duyệt không đủ chỗ để lưu, thay đổi sẽ mất khi tải lại trang.'); }
+    if(sub.uploaded) saveExam(sub); else try { localStorage.setItem('nazota12_bank_'+ctx.subject,JSON.stringify(ctx.questions)); } catch(e) { alert('Trình duyệt không đủ chỗ để lưu, thay đổi sẽ mất khi tải lại trang.'); }
   } else {
-    const id=document.getElementById('review-subject').value, sub=EXAM_DATA[id];
+    const k=document.getElementById('review-subject').value, id='up_'+Date.now();
 const label=name||String(ctx.name).replace(/\.(docx|txt|md)$/i,'');
-const have=new Set(sub.questions.map(q=>q.q));
-sub.questions=sub.questions.concat(ctx.questions.filter(q=>!have.has(q.q)).map(q=>({...q,lesson:!q.lesson||q.lesson===ctx.name?label:label+' - '+q.lesson})));
-try{localStorage.setItem('nazota12_bank_'+id,JSON.stringify(sub.questions));}catch(e){alert('Trình duyệt không đủ chỗ để lưu. Hãy bấm "Tải file môn" để giữ đề.');}
+EXAM_DATA[id]={id,subject:k,grade:document.getElementById('review-grade').value,uploaded:true,title:label,heading:label,file:String(ctx.name),desc:'Đề tự tải lên.',defaultMinutes:45,questions:ctx.questions};
+saveExam(EXAM_DATA[id]);
+shownExam=null;
 state.selectedSubject=id; state.selectedScope='ALL';
   }
   closeAnswerReview();
@@ -1686,15 +1714,21 @@ state.selectedSubject=id; state.selectedScope='ALL';
 });
 const pick=document.createElement('select');
 pick.id='review-subject'; pick.className='ed-in'; pick.setAttribute('aria-label','Môn của đề');
-pick.innerHTML=Object.values(EXAM_DATA).map(x=>`<option value="${x.id}">Môn: ${x.title}</option>`).join('');
-document.getElementById('review-name').after(pick);
+pick.innerHTML=SUBJECTS.map(k=>`<option value="${k}">Môn: ${SUBJECT_NAMES[k]}</option>`).join('');
+const gradePick=document.createElement('select');
+gradePick.id='review-grade'; gradePick.className='ed-in'; gradePick.setAttribute('aria-label','Lớp của đề');
+gradePick.innerHTML=['10','11','12'].map(g=>`<option value="${g}">Lớp ${g}</option>`).join('');
+document.getElementById('review-name').after(pick,gradePick);
 const dl=document.createElement('button');
 dl.type='button'; dl.className='ed-btn'; dl.textContent='Tải file môn';
-dl.onclick=()=>{const id=state.selectedSubject,a=document.createElement('a');
-a.href=URL.createObjectURL(new Blob([`(window.EXAM_DATA=window.EXAM_DATA||{}).${id} = ${JSON.stringify(EXAM_DATA[id],null,1)};\n`],{type:'text/javascript'}));
-a.download=id+'.js';a.click();URL.revokeObjectURL(a.href);};
+dl.onclick=()=>{const k=EXAM_DATA[state.selectedSubject].subject||viewSubject,a=document.createElement('a');
+const extra=Object.values(EXAM_DATA).filter(e=>e.uploaded&&e.subject===k);
+let text=`(window.EXAM_DATA=window.EXAM_DATA||{}).${k} = ${JSON.stringify(EXAM_DATA[k])};\n`;
+if(extra.length) text+=`(window.EXTRA_EXAMS=window.EXTRA_EXAMS||[]).push(...${JSON.stringify(extra)});\n`;
+a.href=URL.createObjectURL(new Blob([text],{type:'text/javascript'}));
+a.download=k+'.js';a.click();URL.revokeObjectURL(a.href);};
 document.getElementById('btn-review-bank').after(dl);
-document.getElementById('btn-start').addEventListener('click',e=>{if(!EXAM_DATA[state.selectedSubject].questions.length){e.stopImmediatePropagation();alert('Môn này chưa có câu hỏi.');}},true);
+document.getElementById('btn-start').addEventListener('click',e=>{if(!EXAM_DATA[state.selectedSubject].questions.length||EXAM_DATA[state.selectedSubject].grade!==viewGrade){e.stopImmediatePropagation();alert('Chưa chọn đề nào.');}},true);
 document.getElementById('btn-review-bank').addEventListener('click',()=>{
   openAnswerReview(EXAM_DATA[state.selectedSubject].questions,{kind:'bank',subject:state.selectedSubject});
 });
@@ -1863,6 +1897,32 @@ document.getElementById('btn-parse-upload').addEventListener('click',()=>{
       finally{btn.disabled=false;}
     });
     const BASE_EXAMS=Object.keys(EXAM_DATA);
+const examDB=new Promise((ok,no)=>{const r=indexedDB.open('nazota',1);r.onupgradeneeded=()=>r.result.createObjectStore('exams',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});
+function saveExam(exam){
+  const fail=()=>alert('Không lưu được đề trên trình duyệt này. Hãy bấm "Tải file môn" để giữ đề.');
+  examDB.then(db=>{const t=db.transaction('exams','readwrite');t.objectStore('exams').put(exam);t.onabort=t.onerror=fail;}).catch(fail);
+  navigator.storage?.persist?.();
+}
+async function deleteExam(exam){
+  if(!confirm((exam.uploaded?'Xóa đề “':'Bỏ mọi phần đã thêm, sửa trong “')+exam.title+'”? Không khôi phục lại được.')) return;
+  if(!exam.uploaded){ ['bank_','title_','keys_'].forEach(k=>localStorage.removeItem('nazota12_'+k+exam.id)); location.reload(); return; }
+  try{
+    const db=await examDB;
+    await new Promise((ok,no)=>{const t=db.transaction('exams','readwrite');t.objectStore('exams').delete(exam.id);t.oncomplete=ok;t.onabort=t.onerror=no;});
+  }catch(e){ alert('Chưa xóa được đề, bạn thử lại nhé.'); return; }
+  delete EXAM_DATA[exam.id];
+  const next=Object.values(EXAM_DATA).find(e=>e.grade===viewGrade&&e.subject===viewSubject&&e.questions.length);
+  state.selectedSubject=next?next.id:BASE_EXAMS[0]; state.selectedScope='ALL';
+  shownExam=state.selectedSubject;
+  renderSetup();
+}
+examDB.then(db=>{const r=db.transaction('exams').objectStore('exams').getAll();r.onsuccess=()=>{
+  r.result.forEach(e=>{EXAM_DATA[e.id]=e;if(!BASE_EXAMS.includes(e.id))BASE_EXAMS.push(e.id);});
+  let last=null;try{last=JSON.parse(localStorage.getItem('nz_pick')||'null');}catch(x){}
+  if(last&&EXAM_DATA[last.s]&&EXAM_DATA[last.s].uploaded){state.selectedSubject=last.s;state.selectedScope=last.c;}
+  if(!document.getElementById('home-view').classList.contains('hidden'))renderSetup();
+};}).catch(()=>{});
+
     function logout(){
       try{localStorage.removeItem(SESSION);localStorage.removeItem('azota12_name')}catch(x){}
       Object.keys(EXAM_DATA).forEach(k=>{if(!BASE_EXAMS.includes(k))delete EXAM_DATA[k]});
