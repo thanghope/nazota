@@ -339,20 +339,20 @@ html.dark #upload-overlay{background:var(--bg)!important;color:var(--tx)!importa
     <section class="hv-card">
       <div class="hv-head"><h3><b>1</b>Môn học</h3></div>
       <div id="subject-tabs" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+      <p class="text-sm font-bold" style="margin:16px 0 8px">Loại đề</p>
+      <div id="period-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+      <p id="period-info" class="text-sm text-slate-500" style="margin-top:10px;white-space:pre-line"></p>
+      <p class="text-sm font-bold" style="margin:16px 0 8px">Chọn đề</p>
+      <div id="exam-list" class="flex flex-wrap gap-2"></div>
       <div class="hv-src"><div><h1 id="banner-title"></h1><p id="banner-desc"></p><p id="banner-source"></p></div>
       </div>
     </section>
-    <section class="hv-card">
-      <div class="hv-head"><h3><b>2</b>Loại đề</h3></div>
-      <div id="period-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
-      <p id="period-info" class="text-sm text-slate-500" style="margin-top:10px;white-space:pre-line"></p>
-    </section>
     <section class="hv-card" id="scope-section">
-      <div class="hv-head"><h3><b>3</b>Phạm vi ôn tập</h3></div>
+      <div class="hv-head"><h3><b>2</b>Phạm vi ôn tập</h3></div>
       <div id="scope-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
     </section>
     <section class="hv-card">
-      <div class="hv-head"><h3><b>4</b>Chế độ làm bài</h3></div>
+      <div class="hv-head"><h3><b>3</b>Chế độ làm bài</h3></div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <button id="mode-exam" class="mode-card flex items-start gap-3.5 p-4 rounded-xl border-2 border-blue-500 bg-blue-50/40 text-left">
               <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center text-lg shrink-0 shadow-sm">📄</div>
@@ -741,13 +741,16 @@ html.dark #upload-overlay{background:var(--bg)!important;color:var(--tx)!importa
     let viewGrade = null, viewSubject = null, shownExam = null;
 
     function selectExam(id) {
-      state.selectedSubject = id; state.selectedScope = 'ALL'; state.period = '';
-      document.getElementById('opt-time').value = String(EXAM_DATA[id].defaultMinutes);
+      state.selectedSubject = id; state.selectedScope = 'ALL'; // giữ loại đề đã chọn khi đổi môn hoặc đề
+      document.getElementById('opt-time').value = String(state.period ? blueprint(EXAM_DATA[id].subject, state.period).minutes : EXAM_DATA[id].defaultMinutes);
       renderSetup();
     }
 
+    const fitsPeriod = e => !state.period || !e.examType || e.examType === state.period;
+    const wholeExam = sub => !!state.period && sub.examType === state.period; // đề đã gắn đúng loại thì làm nguyên đề
+
     function showFirst() {
-      const first = Object.values(EXAM_DATA).find(e => e.subject === viewSubject && e.grade === viewGrade && e.questions.length);
+      const first = Object.values(EXAM_DATA).find(e => e.subject === viewSubject && e.grade === viewGrade && e.questions.length && fitsPeriod(e));
       if (first) return selectExam(first.id);
       const title = SUBJECT_NAMES[viewSubject] + ' ' + viewGrade;
       EXAM_DATA.empty = { id: 'empty', subject: viewSubject, grade: viewGrade, title, heading: title + ': chưa có đề', file: 'chưa có', desc: 'Tải đề lên rồi chọn đúng môn và lớp này.', defaultMinutes: 45, questions: [] };
@@ -761,18 +764,19 @@ html.dark #upload-overlay{background:var(--bg)!important;color:var(--tx)!importa
       if (shownExam !== cur.id) { shownExam = cur.id; viewGrade = cur.grade; viewSubject = cur.subject; }
       const examsOf = k => Object.values(EXAM_DATA).filter(e => e.subject === k && e.grade === viewGrade && e.questions.length);
       const btn = (attr, on, label) => `<button type="button" ${attr} class="px-3 py-2.5 rounded-xl border text-xs sm:text-sm font-bold transition ${on ? 'border-blue-600 bg-blue-50 text-blue-700 shadow-sm' : 'border-slate-200 bg-white text-slate-600'}">${label}</button>`;
-      const list = examsOf(viewSubject);
+      const list = examsOf(viewSubject).filter(fitsPeriod);
       const el = document.getElementById('subject-tabs');
       el.innerHTML =
         `<div class="col-span-full flex gap-2">${['10', '11', '12'].map(g => btn(`data-grade="${g}"`, g === viewGrade, 'Lớp ' + g)).join('')}</div>` +
-        SUBJECTS.map(k => btn(`data-sub="${k}"`, k === viewSubject, `${escapeHtml(SUBJECT_NAMES[k])} <span class="font-medium opacity-75">(${examsOf(k).length} đề)</span>`)).join('') +
-        `<div class="col-span-full flex flex-wrap gap-2 pt-1">${list.length
-          ? list.map(e => btn(`data-exam="${e.id}"`, e.id === cur.id, `${escapeHtml(e.title)} · ${e.questions.length} câu`)).join('')
-          : '<p class="text-sm text-slate-500">Chưa có đề cho môn này. Bấm tải đề lên để thêm.</p>'}</div>`;
+        SUBJECTS.map(k => btn(`data-sub="${k}"`, k === viewSubject, `${escapeHtml(SUBJECT_NAMES[k])} <span class="font-medium opacity-75">(${examsOf(k).length} đề)</span>`)).join('');
+      const examEl = document.getElementById('exam-list');
+      examEl.innerHTML = `${list.length
+          ? list.map(e => btn(`data-exam="${e.id}"`, e.id === cur.id, `${escapeHtml(e.title)} · ${e.questions.length} câu${e.examType ? ' · ' + PERIODS.find(p => p[0] === e.examType)[1] : ''}`)).join('')
+          : '<p class="text-sm text-slate-500">Chưa có đề cho môn này. Bấm tải đề lên để thêm.</p>'}`;
       const pickFirst = () => showFirst();
       el.querySelectorAll('[data-grade]').forEach(b => b.onclick = () => { viewGrade = b.dataset.grade; pickFirst(); });
       el.querySelectorAll('[data-sub]').forEach(b => b.onclick = () => { viewSubject = b.dataset.sub; pickFirst(); });
-      el.querySelectorAll('[data-exam]').forEach(b => b.onclick = () => selectExam(b.dataset.exam));
+      examEl.querySelectorAll('[data-exam]').forEach(b => b.onclick = () => selectExam(b.dataset.exam));
       const edited = SUBJECTS.includes(cur.id) && localStorage.getItem('nazota12_bank_' + cur.id);
       const isShared = cur && cur.id && cur.id.startsWith('ma_');
     if (list.includes(cur) && (cur.uploaded || edited || isShared)) {
@@ -917,6 +921,10 @@ html.dark #upload-overlay{background:var(--bg)!important;color:var(--tx)!importa
     }
 
     function buildPaper(sub) {
+      if (wholeExam(sub)) {
+        const list = sub.questions.filter(readyQuestion);
+        return { list, info: { pool: list, missing: [] }, bp: blueprint(sub.subject, state.period), label: PERIODS.find(p => p[0] === state.period)[1] };
+      }
       const info = periodPool(sub);
       const bp = blueprint(sub.subject, state.period);
       const seen = loadSeen(), used = {};
@@ -958,9 +966,11 @@ html.dark #upload-overlay{background:var(--bg)!important;color:var(--tx)!importa
         state.period = b.dataset.period;
         document.getElementById('opt-time').value = String(state.period ? blueprint(sub.subject, state.period).minutes : sub.defaultMinutes);
         document.getElementById('opt-time-custom').classList.add('hidden');
+        if (!fitsPeriod(sub)) { state.selectedScope = 'ALL'; return showFirst(); }
+        if (wholeExam(sub)) state.selectedScope = 'ALL';
         renderSetup();
       });
-      document.getElementById('scope-section').style.display = state.period && state.period !== '15p' ? 'none' : '';
+      document.getElementById('scope-section').style.display = state.period && (state.period !== '15p' || wholeExam(sub)) ? 'none' : '';
       const note = document.getElementById('period-info');
       note.textContent = '';
       if (!state.period) return;
@@ -970,7 +980,7 @@ html.dark #upload-overlay{background:var(--bg)!important;color:var(--tx)!importa
       const lines = [paper.list.length
         ? `${count('mcq')} trắc nghiệm · ${count('tf')} đúng/sai · ${count('short')} trả lời ngắn · ${paper.bp.minutes} phút`
         : 'Ngân hàng chưa có câu nào cho loại đề này.'];
-      if (state.period !== '15p') {
+      if (state.period !== '15p' && !wholeExam(sub)) {
         const lessons = [...new Set(info.pool.map(lessonNo))].filter(x => x !== null).sort((a, b) => a - b);
         if (info.unfiltered) lines.push('Đề này không chia được theo bài nên lấy từ toàn bộ câu hỏi.');
         else if (lessons.length) {
@@ -1809,6 +1819,8 @@ function openAnswerReview(questions, context) {
   const isUploaded = context.kind === 'bank' && EXAM_DATA[context.subject]?.uploaded;
   pick.hidden = context.kind === 'bank' && !isUploaded;
   gradePick.hidden = pick.hidden;
+  typePick.hidden = pick.hidden;
+  typePick.value = context.kind === 'bank' ? EXAM_DATA[context.subject].examType || '' : guessType(context.name);
   if (!pick.hidden) {
     const cur = context.kind === 'bank' ? EXAM_DATA[context.subject] : null;
     pick.value = cur?.subject || viewSubject || SUBJECTS[0];
@@ -1934,6 +1946,8 @@ document.getElementById('review-save').addEventListener('click',()=>{
     if (sub.uploaded) {
       sub.subject = document.getElementById('review-subject').value;
       sub.grade = document.getElementById('review-grade').value;
+      sub.examType = document.getElementById('review-type').value;
+      state.period = '';
       shownExam = null;
       saveExam(sub);
     } else {
@@ -1942,10 +1956,10 @@ document.getElementById('review-save').addEventListener('click',()=>{
   }else {
     const k=document.getElementById('review-subject').value, id='up_'+Date.now();
 const label=name||String(ctx.name).replace(/\.(docx|txt|md)$/i,'');
-EXAM_DATA[id]={id,subject:k,grade:document.getElementById('review-grade').value,uploaded:true,title:label,heading:label,file:String(ctx.name),desc:'Đề tự tải lên.',defaultMinutes:45,questions:ctx.questions};
+EXAM_DATA[id]={id,subject:k,grade:document.getElementById('review-grade').value,uploaded:true,examType:document.getElementById('review-type').value,title:label,heading:label,file:String(ctx.name),desc:'Đề tự tải lên.',defaultMinutes:45,questions:ctx.questions};
 saveExam(EXAM_DATA[id]);
 shownExam=null;
-state.selectedSubject=id; state.selectedScope='ALL';
+state.selectedSubject=id; state.selectedScope='ALL'; state.period='';
   }
   closeAnswerReview();
   document.getElementById('upload-overlay').classList.add('hidden');
@@ -1957,7 +1971,14 @@ pick.innerHTML=SUBJECTS.map(k=>`<option value="${k}">Môn: ${SUBJECT_NAMES[k]}</
 const gradePick=document.createElement('select');
 gradePick.id='review-grade'; gradePick.className='ed-in'; gradePick.setAttribute('aria-label','Lớp của đề');
 gradePick.innerHTML=['10','11','12'].map(g=>`<option value="${g}">Lớp ${g}</option>`).join('');
-document.getElementById('review-name').after(pick,gradePick);
+const typePick=document.createElement('select');
+typePick.id='review-type'; typePick.className='ed-in'; typePick.setAttribute('aria-label','Loại đề');
+typePick.innerHTML=PERIODS.map(([k,n])=>`<option value="${k}">Loại đề: ${k?n:'Tự chọn (ngân hàng câu hỏi)'}</option>`).join('');
+document.getElementById('review-name').after(pick,gradePick,typePick);
+const guessType=t=>{t=String(t).normalize('NFC').toLowerCase();
+  if(/15\s*(p|ph)/.test(t)) return '15p';
+  const m=/(giữa|cuối)\s*(?:học\s*)?(?:kì|kỳ)\s*(ii|i|1|2)(?![a-z0-9])/.exec(t);
+  return m?(m[1]==='giữa'?'gk':'ck')+(m[2]==='ii'||m[2]==='2'?'2':'1'):'';};
 const dl=document.createElement('button');
 dl.type='button'; dl.className='ed-btn'; dl.textContent='Tải file môn';
 dl.onclick=()=>{const k=EXAM_DATA[state.selectedSubject].subject||viewSubject,a=document.createElement('a');

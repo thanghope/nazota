@@ -3,7 +3,7 @@
  "title": "Hóa học 12",
  "file": "ĐỀ CƯƠNG HÓA 12 KỲ I NĂM 2026 -2027 (3).docx",
  "heading": "Đề Ôn Tập Kì 1 Hóa Học 12",
- "desc": "180 câu trắc nghiệm, 22 câu Đúng/Sai và 19 câu trả lời ngắn, gồm bài 1, 5, 6, 9, 10, 12, 13, 15, 16.",
+ "desc": "181 câu trắc nghiệm, 22 câu Đúng/Sai và 19 câu trả lời ngắn, gồm bài 1, 5, 6, 9, 10, 12, 13, 15, 16.",
  "defaultMinutes": 50,
  "questions": [
   {
@@ -2237,6 +2237,20 @@
    },
    "items": [],
    "ans": "D"
+  },
+  {
+   "lesson": "BÀI 15: THẾ ĐIỆN CỰC VÀ NGUỒN ĐIỆN HÓA HỌC",
+   "type": "mcq",
+   "num": 158,
+   "q": "[KNTT - SBT] Cho dãy sắp xếp các kim loại theo chiều giảm dần tính khử: Na, Mg, Al, Fe. Trong số các cặp oxi hoá - khử sau, cặp nào có giá trị thế điện cực chuẩn nhỏ nhất?",
+   "opts": {
+    "A": "Mg2+/Mg.",
+    "B": "Fe2+/Fe.",
+    "C": "Na+/Na.",
+    "D": "Al3+/Al."
+   },
+   "items": [],
+   "ans": "C"
   },
   {
    "lesson": "BÀI 15: THẾ ĐIỆN CỰC VÀ NGUỒN ĐIỆN HÓA HỌC",
