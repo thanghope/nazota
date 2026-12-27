@@ -254,7 +254,7 @@ html.dark ::-webkit-scrollbar-track{background:var(--bg)}
 <body class="min-h-screen flex flex-col">
 
   <!-- TOP NAVBAR -->
-  <main id="login-view" class="hidden flex-1 flex flex-col lg:flex-row items-center justify-center gap-6 p-4">
+  <main id="login-view" class="hidden flex-1 flex items-center justify-center p-4">
 <div class="lg-card">
   <div class="lg-side">
     <div class="font-bold text-lg">NAZOTA Ôn Tập</div>
@@ -277,8 +277,7 @@ html.dark ::-webkit-scrollbar-track{background:var(--bg)}
       </div>
     </div>
   </div>
-</div><div id="login-intro" hidden style="flex:none;width:min(100%,360px,46vh);aspect-ratio:9/16;border-radius:20px;overflow:hidden;background:#16324f"></div>
-</main>
+</div></main>
 <header id="home-navbar" class="hidden bg-white border-b border-slate-200 sticky top-0 z-30">
     <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5 min-w-0">
@@ -2178,47 +2177,6 @@ window.aiSolver={on:()=>on.checked,run,pick(f){
   picked=f;uploadedParagraphs=null;uploadedText='';textBox.value='';
   say('Đã chọn '+f.name+'. Bấm “Kiểm tra và tạo đề” để AI giải.');
 }};
-})();
-</script>
-<script>
-(()=>{
-const view=document.getElementById('login-view'), box=document.getElementById('login-intro');
-const tet=Math.ceil((new Date(2027,1,6)-Date.now())/864e5);
-const extra=`<style>#go{display:none!important}#st{cursor:auto!important}
-#snd{position:fixed;right:8px;top:8px;z-index:20;border:0;border-radius:20px;padding:8px 12px;background:#000a;color:#fff;font:700 13px sans-serif;cursor:pointer}</style>
-<button id="snd" type="button">🔇 Bật tiếng</button>
-<script>
-let soundOn=false, again;
-const rawTone=tone; tone=(...a)=>{if(soundOn&&ac.state==='running')rawTone(...a)};
-const rawPlay=play; play=()=>{clearTimeout(again);rawPlay();again=setTimeout(play,S.reduce((n,x)=>n+x.d,0)*1000)};
-onkeydown=null;
-document.getElementById('snd').onclick=async e=>{const b=e.currentTarget;soundOn=!soundOn;b.textContent=soundOn?'🔊 Tắt tiếng':'🔇 Bật tiếng';if(soundOn){await ac.resume();play();}};
-play();
-<\/script>`;
-let html=null, loading=false;
-async function sync(){
-  if(view.classList.contains('hidden')){box.hidden=true;box.innerHTML='';return;}
-  if(box.firstChild||loading) return;
-  loading=true;
-  try{
-    if(html===null){
-      const r=await fetch('intro.html');
-      if(!r.ok) throw new Error(r.status);
-      html=(await r.text()).replace('let t=3000;S.forEach','let t=0;S.forEach')
-        .replace(/Còn \d+ ngày tới Tết/g,tet>0?'Còn '+tet+' ngày tới Tết':'Chúc mừng năm mới');
-    }
-    if(!view.classList.contains('hidden')){
-      const f=document.createElement('iframe');
-      f.title='Video giới thiệu NAZOTA';f.style.cssText='width:100%;height:100%;border:0';
-      const k=html.lastIndexOf('</body>');
-      f.srcdoc=html.slice(0,k)+extra+html.slice(k);
-      box.appendChild(f);box.hidden=false;
-    }
-  }catch(e){console.warn('Không tải được intro.html',e);box.hidden=true;}
-  finally{loading=false;}
-}
-new MutationObserver(sync).observe(view,{attributes:true,attributeFilter:['class']});
-sync();
 })();
 </script>
 </body>
