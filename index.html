@@ -751,14 +751,29 @@ html.dark ::-webkit-scrollbar-track{background:var(--bg)}
       el.querySelectorAll('[data-sub]').forEach(b => b.onclick = () => { viewSubject = b.dataset.sub; pickFirst(); });
       el.querySelectorAll('[data-exam]').forEach(b => b.onclick = () => selectExam(b.dataset.exam));
       const edited = SUBJECTS.includes(cur.id) && localStorage.getItem('nazota12_bank_' + cur.id);
-      if (list.includes(cur) && (cur.uploaded || edited)) {
-        const del = document.createElement('button');
-        del.type = 'button';
-        del.className = 'col-span-full justify-self-start text-sm font-bold text-red-600 underline';
-        del.textContent = cur.uploaded ? `Xóa đề “${cur.title}”` : `Bỏ phần đã thêm, sửa trong “${cur.title}”`;
-        del.onclick = () => deleteExam(cur);
-        el.append(del);
-      }
+      const isShared = cur && cur.id && cur.id.startsWith('ma_');
+    if (list.includes(cur) && (cur.uploaded || edited || isShared)) {
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'col-span-full justify-self-start text-sm font-bold text-red-600 underline';
+      del.textContent = isShared
+        ? `Xóa đề được chia sẻ "${cur.title}"`
+        : cur.uploaded
+          ? `Xóa đề "${cur.title}"`
+          : `Bỏ phần đã thêm, sửa trong "${cur.title}"`;
+      del.onclick = () => {
+        if (isShared) {
+          if (!confirm(`Xóa "${cur.title}" khỏi danh sách của bạn? (Đề gốc vẫn còn nguyên)`)) return;
+          delete EXAM_DATA[cur.id];
+          state.selectedSubject = Object.keys(EXAM_DATA)[0];
+          state.selectedScope = 'ALL';
+          renderSetup();
+        } else {
+          deleteExam(cur);
+        }
+      };
+      el.append(del);
+    }
     }
 
     function renderSetup() {
