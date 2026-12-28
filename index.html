@@ -1453,19 +1453,26 @@ body.trial .hv-menu [data-tab=bank]{position:relative}body.trial .hv-menu [data-
         document.getElementById(`qcard-${only}`).replaceWith(root);
       }
 
-      // Render LaTeX fractions and other math after each question card is inserted.
-      // Supports inline \( ... \) and display \[ ... \] notation in question data.
-      if (window.renderMathInElement) {
-        window.renderMathInElement(root, {
-          delimiters: [
-            { left: '$$', right: '$$', display: true },
-            { left: '\\[', right: '\\]', display: true },
-            { left: '\\(', right: '\\)', display: false }
-          ],
-          throwOnError: false,
-          strict: 'ignore'
-        });
-      }
+      // Render LaTeX after the question card is inserted. The CDN script may
+      // still be loading on slower connections, so retry instead of silently
+      // leaving raw \( ... \) source visible.
+      const renderQuestionMath = (target, tries = 0) => {
+        if (typeof window.renderMathInElement === 'function') {
+          window.renderMathInElement(target, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '\\[', right: '\\]', display: true },
+              { left: '\\(', right: '\\)', display: false }
+            ],
+            throwOnError: false,
+            strict: 'ignore'
+          });
+        } else if (tries < 50) {
+          window.setTimeout(() => renderQuestionMath(target, tries + 1), 100);
+        }
+      };
+      renderQuestionMath(root);
+
 
       root.querySelectorAll('[data-opt]').forEach(btn => {
         btn.addEventListener('click', () => {

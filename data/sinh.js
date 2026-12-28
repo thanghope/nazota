@@ -675,7 +675,7 @@
    "lesson": "BÀI 11: LIÊN KẾT GENE VÀ HOÁN VỊ GENE",
    "type": "mcq",
    "num": 3,
-   "q": "Một cơ thể có kiểu gene ABab giảm phân bình thường và không có trao đổi chéo. Theo lí thuyết, tỉ lệ giao tử AB được tạo ra là bao nhiêu?",
+   "q": "Một cơ thể có kiểu gene \frac{AB}{ab} giảm phân bình thường và không có trao đổi chéo. Theo lí thuyết, tỉ lệ giao tử AB được tạo ra là bao nhiêu?",
    "opts": {
     "A": "50%.",
     "B": "25%.",
