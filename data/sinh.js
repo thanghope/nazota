@@ -675,7 +675,7 @@
    "lesson": "BÀI 11: LIÊN KẾT GENE VÀ HOÁN VỊ GENE",
    "type": "mcq",
    "num": 3,
-   "q": "Một cơ thể có kiểu gene \frac{AB}{ab} giảm phân bình thường và không có trao đổi chéo. Theo lí thuyết, tỉ lệ giao tử AB được tạo ra là bao nhiêu?",
+   "q": "Một cơ thể có kiểu gene \\(\\frac{AB}{ab}\\) giảm phân bình thường và không có trao đổi chéo. Theo lí thuyết, tỉ lệ giao tử AB được tạo ra là bao nhiêu?",
    "opts": {
     "A": "50%.",
     "B": "25%.",
@@ -730,10 +730,10 @@
    "num": 16,
    "q": "Ở một loài thực vật, gen A quy định thân cao trội hoàn toàn so với gen a quy định thân thấp, gen B quy định hoa đỏ trội hoàn toàn so với gen b quy định hoa trắng. Lai cây thân cao, hoa đỏ với cây thân thấp, hoa trắng thu được F1 phân li theo tỉ lệ : 37,5% cây thân cao, hoa trắng : 37,5% cây thân thấp, hoa đỏ : 12,5% cây thân cao, hoa đỏ : 12,5% cây thân thấp, hoa trắng. Cho biết không có đột biến xảy ra. Kiểu gen của cây bố, mẹ trong phép lai trên là",
    "opts": {
-    "A": "\\(\\frac{Ab}{aB} \times \frac{ab}{ab}\\)",
+    "A": "\\(\\frac{Ab}{aB} \\times \\frac{ab}{ab}\\)",
     "B": "AaBB × aabb",
     "C": "AaBb × aabb",
-    "D": "\\(\\frac{Ab}{ab} \times \frac{ab}{ab}\\)"
+    "D": "\\(\\frac{Ab}{ab} \\times \\frac{ab}{ab}\\)"
    },
    "ans": "A"
   },
