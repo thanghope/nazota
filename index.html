@@ -414,6 +414,7 @@ body.trial .hv-menu [data-tab=bank]{position:relative}body.trial .hv-menu [data-
         </button>
         <button id="btn-theme" type="button" class="ed-btn" style="padding:5px 10px;font-size:12px;white-space:nowrap">Nền tối</button>
         <button id="btn-fest" type="button" aria-pressed="true" class="ed-btn" style="padding:5px 10px;font-size:12px;white-space:nowrap">Trang trí: bật</button>
+        <button id="btn-pomo" type="button" aria-pressed="true" class="ed-btn" style="padding:5px 10px;font-size:12px;white-space:nowrap">Pomodoro: bật</button>
         <button id="btn-logout" class="text-sm text-slate-600 px-2">Đăng xuất</button>
         <button id="btn-history" class="flex items-center gap-1.5 text-xs sm:text-sm font-medium text-slate-600 hover:text-blue-600 px-3 py-1.5 rounded-lg hover:bg-slate-50 transition shrink-0">
         <span>Lịch sử làm bài</span>
@@ -2774,6 +2775,89 @@ top_.addEventListener('click',e=>{if(!home.classList.contains('fest'))return;con
   ps=ps.filter(p=>p.l>0);
  for(const p of ps){p.x+=p.vx;p.y+=p.vy;p.vy+=.025;p.l-=.016;g.globalAlpha=Math.max(p.l,0);g.fillStyle=p.c;g.fillRect(p.x,p.y,3,3);}
 })(0);
+})();
+</script>
+<style>
+#pomo{--bg1:#fff;--fg:#1d2b53;--ln:#dfe3ef;--ac:#2f5d9a;position:fixed;right:16px;bottom:20px;z-index:45;text-align:right}
+html.dark #pomo{--bg1:#1b2036;--fg:#e4e9ff;--ln:#333c5e;--ac:#5b8fd6}
+#pomo.rest{--ac:#2e8b62}
+#pomo[hidden],#pomo [hidden]{display:none}
+#pomo button{cursor:pointer;font-weight:700;font-family:inherit}
+#pomo-pill{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:12px;background:var(--bg1);color:var(--fg);border:1px solid var(--ln);box-shadow:0 4px 14px #0000001f;font-size:14px;font-variant-numeric:tabular-nums}
+#pomo-pill::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ac)}
+#pomo-box{width:264px;margin-bottom:8px;padding:16px;text-align:center;background:var(--bg1);color:var(--fg);border:1px solid var(--ln);border-radius:16px;box-shadow:0 12px 32px #0000002e}
+#pomo-mode{font-size:13px;font-weight:700;color:var(--ac)}
+#pomo-time{display:block;font-size:42px;line-height:1.3;font-weight:800;font-variant-numeric:tabular-nums}
+#pomo-box::after{content:"";display:block;height:3px;margin-top:10px;border-radius:3px;background:linear-gradient(90deg,var(--ac) var(--p,0%),var(--ln) 0)}
+#pomo-box div{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:6px;margin-top:10px}
+#pomo-box div button{min-height:40px;border-radius:10px;border:1px solid var(--ln);background:none;color:inherit;font-size:13px}
+#pomo-box div #pomo-go{background:var(--ac);border-color:var(--ac);color:#fff}
+#pomo-box small{display:block;margin-top:8px;font-size:12px;opacity:.65}
+@media(max-width:860px){
+#pomo{right:10px;bottom:calc(142px + env(safe-area-inset-bottom))}
+#pomo-pill{min-height:36px;padding:0 11px;font-size:13px}
+#pomo-box{position:fixed;left:10px;right:10px;width:auto;margin:0;bottom:calc(186px + env(safe-area-inset-bottom));max-height:calc(100dvh - 200px);overflow:auto;padding:12px}
+#pomo-time{font-size:36px}
+#btn-pomo,#btn-fest{font-size:11px!important;padding:5px 7px!important}
+}
+</style>
+<div id="pomo" hidden>
+<div id="pomo-box" hidden>
+<span id="pomo-mode"></span><strong id="pomo-time"></strong>
+<div><button type="button" id="pomo-go"></button><button type="button" id="pomo-skip">Bỏ qua</button><button type="button" id="pomo-reset">Đặt lại</button></div>
+<small id="pomo-count"></small>
+</div>
+<button type="button" id="pomo-pill" aria-expanded="false" aria-controls="pomo-box"></button>
+</div>
+<script>
+(()=>{
+const el=id=>document.getElementById(id),root=el('pomo');
+const MIN={work:25,short:5,long:15},NAME={work:'Tập trung',short:'Nghỉ ngắn',long:'Nghỉ dài'};
+let st={mode:'work',left:MIN.work*60,end:0,done:0},ac;
+try{st={...st,...JSON.parse(localStorage.getItem('nz_pomo'))};}catch(e){}
+const save=()=>{try{localStorage.setItem('nz_pomo',JSON.stringify(st));}catch(e){}};
+const left=()=>st.end?Math.max(0,Math.ceil((st.end-Date.now())/1000)):st.left;
+function beep(){
+ if(!ac)return;
+ [0,.25,.5].forEach(t=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=.12;o.connect(g).connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+.15);});
+}
+function next(count){
+ if(st.mode==='work'){if(count)st.done++;st.mode=count&&st.done%4===0?'long':'short';}else st.mode='work';
+ st.end=0;st.left=MIN[st.mode]*60;
+}
+function paint(){
+ const n=left(),t=String(n/60|0).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+ el('pomo-time').textContent=t;el('pomo-mode').textContent=NAME[st.mode];
+ el('pomo-pill').textContent=t;
+ el('pomo-go').textContent=st.end?'Tạm dừng':'Bắt đầu';
+ el('pomo-count').textContent='Đã xong '+st.done+' phiên';
+ root.classList.toggle('rest',st.mode!=='work');
+ el('pomo-box').style.setProperty('--p',(100-n/(MIN[st.mode]*60)*100)+'%');
+}
+function tick(){
+ if(st.end&&left()===0){next(true);save();beep();el('pomo-box').hidden=false;}
+ const login=el('login-view');
+ root.hidden=!on||(!!login&&!login.classList.contains('hidden'));
+ paint();
+}
+let on=true;try{on=localStorage.getItem('nz_pomo_on')!=='0';}catch(e){}
+const sw=el('btn-pomo');
+function setOn(v){
+ on=v;sw.textContent=v?'Pomodoro: bật':'Pomodoro: tắt';sw.setAttribute('aria-pressed',v);
+ if(!v&&st.end){st.left=left();st.end=0;save();}
+ try{localStorage.setItem('nz_pomo_on',v?'1':'0');}catch(e){}
+ tick();
+}
+sw.onclick=()=>setOn(!on);
+el('pomo-pill').onclick=()=>{const b=el('pomo-box');b.hidden=!b.hidden;el('pomo-pill').setAttribute('aria-expanded',!b.hidden);};
+el('pomo-go').onclick=()=>{
+ ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+ if(st.end){st.left=left();st.end=0;}else st.end=Date.now()+st.left*1000;
+ save();paint();
+};
+el('pomo-skip').onclick=()=>{next(false);save();paint();};
+el('pomo-reset').onclick=()=>{st={mode:'work',left:MIN.work*60,end:0,done:0};save();paint();};
+setInterval(tick,500);setOn(on);
 })();
 </script>
 </body>
