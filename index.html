@@ -395,6 +395,7 @@ body.trial .hv-menu [data-tab=bank]{position:relative}body.trial .hv-menu [data-
     </div>
   </div>
 </div></main>
+<footer id="site-foot" class="text-center text-xs text-slate-500 px-4 pb-6 max-w-xl mx-auto">NAZOTA Ôn Tập là trang ôn thi trắc nghiệm cho học sinh lớp 10–12: làm đề, chấm điểm, xem đáp án và làm chung bằng mã. Đăng nhập Google chỉ dùng tên và email để tạo tài khoản. <a class="underline font-bold whitespace-nowrap" href="privacy.html">Chính sách bảo mật</a></footer>
 <header id="home-navbar" class="hidden bg-white border-b border-slate-200 sticky top-0 z-30">
     <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5 min-w-0">
@@ -2249,6 +2250,7 @@ if(!txt.trim()) {status.textContent='Hãy chọn tệp hoặc dán nội dung đ
     function show(user){
       $('login-view').classList.toggle('hidden',!!user);
       ['home-navbar','home-view'].forEach(i=>$(i).classList.toggle('hidden',!user));
+      $('site-foot').classList.toggle('hidden',!!user);
       if(user){state.studentName=user.name;$('student-name').value=user.name;$('hm-hello').textContent='Chào '+user.name;
         if(lastPick&&EXAM_DATA[lastPick.s]){state.selectedSubject=lastPick.s;state.selectedScope=lastPick.c;state.mode=lastPick.m;$('opt-time').value=String(EXAM_DATA[lastPick.s].defaultMinutes);}
         renderSetup();nzPaint();
