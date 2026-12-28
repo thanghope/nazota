@@ -472,17 +472,17 @@ body.trial .hv-menu [data-tab=bank]{position:relative}body.trial .hv-menu [data-
 
     <!-- PLAY -->
     <div data-vsec="play">
+      <div class="vc-modes">
+        <button type="button" data-m="card" aria-pressed="true">Flashcard</button>
+        <button type="button" data-m="quiz" aria-pressed="false">Chọn đúng nghĩa</button>
+        <button type="button" data-m="listen" aria-pressed="false">Nghe &amp; chép</button>
+        <button type="button" data-m="type" aria-pressed="false">Gõ đáp án</button>
+      </div>
       <div class="vc-bar-controls">
         <label class="vc-ctl">Bộ từ
           <select id="vc-topic" class="ed-in"></select>
         </label>
-        <label class="vc-ctl">Chế độ
-          <select id="vc-mode" class="ed-in">
-            <option value="card">Flashcard (lật thẻ)</option>
-            <option value="quiz">Trắc nghiệm</option>
-            <option value="type">Gõ từ</option>
-          </select>
-        </label>
+        <select id="vc-mode" hidden><option value="card"></option><option value="quiz"></option><option value="listen"></option><option value="type"></option></select>
         <div class="vc-toggles">
           <label class="hv-check"><input type="checkbox" id="vc-auto"> Tự đọc</label>
           <label class="hv-check"><input type="checkbox" id="vc-rev"> Việt → Anh</label>
@@ -3000,7 +3000,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')open(false)});
 const box=$('questions-container'),nav=document.createElement('div'),mode=document.createElement('button');
 let cur=0,focus=load('nz_focus_mode',false),first=null;
 nav.id='nz-nav';nav.innerHTML='<button type="button">← Câu trước</button><b></b><button type="button">Câu sau →</button>';
-$('exam-view').append(nav);
+const wide=matchMedia('(min-width:1024px)');
+const placeNav=()=>(wide.matches?$('sheet-grid').closest('aside'):$('exam-view')).append(nav);
+placeNav();wide.addEventListener('change',placeNav);
 mode.type='button';mode.className='text-xs font-semibold px-2 py-1.5 rounded-lg border';
 $('btn-submit-top').before(mode);
 const cards=()=>[...box.querySelectorAll('[id^="qcard-"]')];
@@ -3268,84 +3270,99 @@ html.dark .vc-chip.active{background:var(--cham);color:#fff}
     renderSession();
   }
 
-  function renderSession(){
-    const total = state.session.length;
-    const idx = state.sessionIdx;
-    const sEl = document.getElementById('vc-session');
-    const stage = document.getElementById('vc-stage');
-
-    if(total === 0){
-      sEl.innerHTML = '';
-      stage.innerHTML = `<div class="vc-empty"><p>Bộ từ này chưa có từ nào.</p><p style="font-size:13px">Sang tab <b>Quản lý</b> để thêm từ, hoặc bấm <b>Nạp 5 từ mẫu</b>.</p></div>`;
-      return;
-    }
-    if(idx >= total){
-      sEl.innerHTML = '';
-      renderComplete();
-      return;
-    }
-
-    // KHÔNG viết phân số — dùng "trên" và %
-    const pct = Math.round(idx/total*100);
-    sEl.innerHTML = `
-      <div class="vc-session-info">
-        <span>Câu ${idx+1} trên ${total}</span>
-        <span class="vc-session-pct">${pct}%</span>
-      </div>
-      <div class="vc-prog-bar"><div class="vc-prog-fill" style="width:${pct}%"></div></div>
-      <div class="vc-session-actions">
-        <button class="ed-btn" id="vc-prev" ${idx===0?'disabled':''} type="button">← Câu trước</button>
-        <button class="ed-btn" id="vc-next" type="button">Câu sau →</button>
-      </div>`;
-
-    const prev = document.getElementById('vc-prev');
-    const next = document.getElementById('vc-next');
-    if(prev) prev.onclick = () => { if(state.sessionIdx>0){ state.sessionIdx--; state.flipped=false; state.answerLocked=false; renderSession(); } };
-    if(next) next.onclick = () => { state.sessionIdx++; state.flipped=false; state.answerLocked=false; renderSession(); };
-
-    const word = state.session[idx];
-    if(state.mode === 'card') renderCard(stage, word);
-    else if(state.mode === 'quiz') renderQuiz(stage, word);
-    else renderType(stage, word);
+  function goTo(i){
+    state.sessionIdx = Math.max(0, Math.min(i, state.session.length-1));
+    state.flipped = false; state.answerLocked = false; renderSession();
   }
+  function renderSession(){
+    const total = state.session.length, idx = state.sessionIdx;
+    const info = document.getElementById('vc-session');
+    const stage = document.getElementById('vc-stage');
+    if(!total){
+      info.innerHTML = '';
+      stage.innerHTML = '<p>Bộ từ này chưa có từ nào. Vào tab <b>Quản lý</b> để thêm từ.</p>';
+      return;
+    }
+    const done = state.session.filter(w=>state.mastered.has(w.id)).length;
+    info.innerHTML = `<span class="vc-pill ok">${done} đã thuộc</span><span class="vc-pill">${total-done} còn lại</span>`;
+    if(idx >= total){ renderComplete(); return; }
+    const word = state.session[idx];
+    ({card:renderCard, quiz:renderQuiz, listen:renderListen, type:renderType})[state.mode](stage, word);
 
+    const pages = [...new Set([0, idx-1, idx, idx+1, total-1])].filter(i=>i>=0 && i<total);
+    let nums = '', last = -1;
+    pages.forEach(i=>{
+      if(i-last > 1) nums += '<span>…</span>';
+      nums += `<button type="button" data-go="${i}" ${i===idx?'aria-current="true"':''}>${i+1}</button>`;
+      last = i;
+    });
+    stage.insertAdjacentHTML('beforeend', `
+      <div class="vc-pager">
+        <button type="button" data-go="${idx-1}" ${idx?'':'disabled'} aria-label="Từ trước">‹</button>
+        ${nums}
+        <button type="button" data-go="${idx+1}" aria-label="Từ sau">›</button>
+      </div>`);
+    stage.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
+      const i = +b.dataset.go;
+      if(i >= total) nextWord(); else goTo(i);
+    });
+  }
   function nextWord(){
     state.sessionIdx++;
-    state.flipped = false;
-    state.answerLocked = false;
+    state.flipped = false; state.answerLocked = false;
     renderSession();
   }
-
   function renderCard(el, word){
-    const showMeaning = state.flipped;
-    const front = state.rev ? word.meaning : word.word;
-    const back  = state.rev ? word.word : word.meaning;
-
+    const f = state.flipped;
+    const known = state.mastered.has(word.id);
+    const text = f !== state.rev ? word.meaning : word.word;
     el.innerHTML = `
-      <div class="vc-card ${showMeaning?'flipped':''}">
-        <div class="vc-card-lang">${showMeaning ? (state.rev?'Từ tiếng Anh':'Nghĩa') : (state.rev?'Nghĩa':'Từ tiếng Anh')}</div>
-        <div class="vc-card-word">${escapeHtml(showMeaning ? back : front)}</div>
-        ${!showMeaning && word.phonetic && !state.rev ? `<div class="vc-card-phon">${escapeHtml(word.phonetic)}</div>` : ''}
-        ${!showMeaning && word.type ? `<div class="vc-card-type">${escapeHtml(word.type)}</div>` : ''}
-        ${showMeaning && word.example ? `<div class="vc-card-ex">${escapeHtml(word.example)}</div>` : ''}
-      </div>
-      <div class="vc-card-actions">
-        <button class="ed-btn" id="vc-flip" type="button">${showMeaning?'Xem câu hỏi':'Lật thẻ'}</button>
-        ${!state.rev && word.word ? `<button class="ed-btn" id="vc-speak" type="button">🔊 Đọc</button>` : ''}
-        <button class="ed-btn vc-good" id="vc-mark-learned" type="button">Đã thuộc ✓</button>
-        <button class="ed-btn" id="vc-card-next" type="button">Câu tiếp →</button>
+      <div class="vc-flash">
+        <div class="vc-flash-top">
+          <span class="vc-pill ${known?'ok':''}">${known?'Đã thuộc':'Chưa thuộc'}</span>
+          <button type="button" id="vc-speak" aria-label="Đọc từ">🔊</button>
+        </div>
+        <button type="button" class="vc-face ${f?'back':''}" id="vc-flip">
+          <strong>${escapeHtml(text)}</strong>
+          ${!f && !state.rev && word.phonetic ? `<span>${escapeHtml(word.phonetic)}</span>` : ''}
+          ${word.type ? `<em>${escapeHtml(word.type)}</em>` : ''}
+          ${f && word.example ? `<span>${escapeHtml(word.example)}</span>` : ''}
+          <small>Bấm thẻ hoặc phím Space để lật</small>
+        </button>
+        <div class="vc-flash-bot">
+          <button type="button" id="vc-mix" aria-pressed="${state.shuffle}">⇄ Xáo trộn</button>
+          <button type="button" id="vc-mark-learned">✓ Đã thuộc</button>
+        </div>
       </div>`;
-
-    document.getElementById('vc-flip').onclick = () => { state.flipped = !state.flipped; renderSession(); };
-    const sp = document.getElementById('vc-speak');
-    if(sp) sp.onclick = () => speak(word.word);
-    document.getElementById('vc-mark-learned').onclick = () => {
+    el.querySelector('#vc-flip').onclick = () => { state.flipped = !state.flipped; renderSession(); };
+    el.querySelector('#vc-speak').onclick = () => speak(word.word);
+    el.querySelector('#vc-mix').onclick = () => document.getElementById('vc-shuffle').click();
+    el.querySelector('#vc-mark-learned').onclick = () => {
       state.learned.add(word.id); state.mastered.add(word.id); state.review.delete(word.id);
       save(); renderStats(); nextWord();
     };
-    document.getElementById('vc-card-next').onclick = nextWord;
-
-    if(state.auto && !state.rev && word.word) setTimeout(()=>speak(word.word), 150);
+    if(state.auto && !f && !state.rev) speak(word.word);
+  }
+  function renderListen(el, word){
+    el.innerHTML = `
+      <div class="vc-listen">
+        <button type="button" class="ed-btn" id="vc-play">🔊 Nghe lại</button>
+        <input id="vc-heard" class="ed-in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Gõ từ bạn nghe được rồi nhấn Enter">
+        <p id="vc-heard-res" aria-live="polite"></p>
+      </div>`;
+    const input = el.querySelector('#vc-heard');
+    el.querySelector('#vc-play').onclick = () => { speak(word.word); input.focus(); };
+    input.onkeydown = e => {
+      if(e.key !== 'Enter') return;
+      if(state.answerLocked){ nextWord(); return; }
+      state.answerLocked = true;
+      const ok = input.value.trim().toLowerCase() === word.word.toLowerCase();
+      if(ok){ state.learned.add(word.id); state.mastered.add(word.id); state.review.delete(word.id); state.stats.correct++; }
+      else { state.review.add(word.id); state.mastered.delete(word.id); state.stats.wrong++; }
+      save(); renderStats();
+      el.querySelector('#vc-heard-res').textContent = `${ok?'✓ Đúng':'✗ Sai'}: ${word.word} (${word.meaning}). Nhấn Enter để qua từ tiếp.`;
+    };
+    speak(word.word);
   }
 
   function renderQuiz(el, word){
@@ -3613,6 +3630,18 @@ html.dark .vc-chip.active{background:var(--cham);color:#fff}
       modeSel.onchange = e => { state.mode = e.target.value; state.flipped=false; state.answerLocked=false; renderSession(); };
     }
 
+    document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{
+      document.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed', x===b));
+      modeSel.value = b.dataset.m; modeSel.onchange({target:modeSel});
+    });
+    document.addEventListener('keydown', e=>{
+      const stage = document.getElementById('vc-stage');
+      if(!stage.offsetParent || e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input,textarea,select')) return;
+      if(e.code==='Space' && state.mode==='card'){ e.preventDefault(); document.getElementById('vc-flip')?.click(); }
+      if(e.key==='ArrowLeft') goTo(state.sessionIdx-1);
+      if(e.key==='ArrowRight' && state.sessionIdx<state.session.length) nextWord();
+    });
+
     // Topic
     const topicSel = document.getElementById('vc-topic');
     if(topicSel){
@@ -3683,5 +3712,30 @@ html.dark .vc-chip.active{background:var(--cham);color:#fff}
   else setTimeout(init, 80);
 })();
 </script>
+<style>
+@media(min-width:1024px){
+  aside #nz-nav{position:static;padding:12px 0 0;margin-top:12px;gap:8px;justify-content:space-between;background:transparent;border-width:1px 0 0}
+  .nz-focus{padding-bottom:0}
+}
+#vc .vc-stats,#vc .vc-prog-wrap{display:none}
+.vc-modes,.vc-pager{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:14px}
+.vc-modes button,.vc-pager button{border:1px solid #94a3b8;border-radius:10px;padding:8px 14px;min-width:42px;font-weight:700;font-size:14px}
+.vc-modes [aria-pressed=true],.vc-pager [aria-current]{background:#1d4e79;border-color:#1d4e79;color:#fff}
+.vc-pager{margin-top:16px;align-items:center}.vc-pager button:disabled{opacity:.4}
+.vc-session{display:flex;justify-content:center;gap:8px}
+.vc-pill{border:1px solid #94a3b8;border-radius:99px;padding:4px 12px;font-size:13px;font-weight:700}
+.vc-pill.ok{border-color:#16a34a;color:#16a34a}
+.vc-flash{width:100%;max-width:440px;border:1px solid #94a3b8;border-radius:24px;overflow:hidden}
+.vc-flash-top{display:flex;justify-content:space-between;align-items:center;padding:14px 16px}
+.vc-face{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:calc(100% - 32px);margin:0 16px 16px;min-height:240px;padding:20px;border-radius:16px;background:rgba(47,99,145,.12);overflow-wrap:anywhere}
+.vc-face.back{background:rgba(34,197,94,.15)}
+.vc-face strong{font-size:32px}.vc-face small{opacity:.65;font-size:12px}
+.vc-flash-bot{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #94a3b8}
+.vc-flash-bot button{padding:14px;font-weight:700}
+.vc-flash-bot [aria-pressed=true]{background:rgba(47,99,145,.2)}
+#vc-mark-learned{color:#16a34a;background:rgba(34,197,94,.12)}
+.vc-listen{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;max-width:440px}
+.vc-listen input{width:100%}
+</style>
 </body>
 </html>
