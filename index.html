@@ -347,7 +347,22 @@ html #home-view:not(.fest) .hv-top h2{font-size:26px}
 #home-view #subject-tabs>button[data-sub]{width:calc(33.333% - 4px)}
 #home-view #subject-tabs>button[data-sub] .ic{width:50px;height:50px;padding:12px}
 }
+.nz-ov{position:fixed;inset:0;z-index:60;display:flex;padding:16px;overflow-y:auto;background:rgba(15,23,42,.6)}.nz-ov[hidden]{display:none}
+.nz-box{margin:auto;width:100%;max-width:620px;border-radius:22px;padding:22px}
+.nz-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;font-size:20px;font-weight:800}
+.nz-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.nz-plan{text-align:left;border:2px solid #cbd5e1;border-radius:18px;padding:16px;font-size:13px}.nz-plan:hover,.nz-plan.best{border-color:#1d4e79}
+.nz-plan b{display:block;font-size:24px}.nz-plan em{display:inline-block;background:#b3172a;color:#fff;border-radius:99px;padding:2px 10px;font-style:normal;font-weight:700;font-size:11px}
+.nz-plan ul{list-style:disc;padding-left:16px;margin-top:8px}
+.nz-qr{width:220px;min-height:220px;margin:10px auto;border:2px dashed #94a3b8;border-radius:14px;display:grid;place-items:center;text-align:center;font-size:12px}
+.nz-tag{display:inline-block;background:#fbbf24;color:#422006;border-radius:99px;padding:1px 8px;font-size:11px;font-weight:800;margin-left:6px;vertical-align:middle;white-space:nowrap}
+.nz-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:18px}.nz-tabs button{border:1px solid #cbd5e1;border-radius:10px;padding:9px;font-weight:700;font-size:13px}.nz-tabs [aria-selected=true]{background:#1d4e79;color:#fff}
+.nz-or{display:flex;align-items:center;gap:10px;margin:16px 0;font-size:12px;color:#64748b}.nz-or:before,.nz-or:after{content:"";flex:1;border-top:1px solid #cbd5e1}
+body.trial :is(#btn-share,#btn-retry-wrong,[data-tab=bank],label:has(#opt-shuffle-q),label:has(#opt-shuffle-a))::after{content:"VIP";background:#fbbf24;color:#422006;border-radius:99px;padding:0 6px;font-size:10px;font-weight:800;margin-left:6px}
+body.trial .hv-menu [data-tab=bank]{position:relative}body.trial .hv-menu [data-tab=bank]::after{position:absolute;top:2px;right:2px;margin:0}
+.nz-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;z-index:70;width:max-content;max-width:92vw;background:#1d4e79;color:#fff;border-radius:12px;padding:10px 16px;font-size:13px;font-weight:600}
 </style>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -360,13 +375,16 @@ html #home-view:not(.fest) .hv-top h2{font-size:26px}
     <p class="lg-dots" aria-hidden="true"><i></i><i class="on"></i><i></i><i></i><span>Ôn đúng chỗ, thi tự tin</span></p>
   </div>
   <div class="p-7 sm:p-10">
+    <div class="nz-tabs" role="tablist"><button type="button" role="tab" id="tab-login" aria-selected="true">Đăng nhập</button><button type="button" role="tab" id="tab-reg" aria-selected="false">Đăng ký tài khoản</button></div>
     <form id="login-form" novalidate class="space-y-4">
-      <div><h1 class="text-2xl font-bold">Đăng nhập</h1><p class="text-sm text-slate-500 mt-1">Dùng tài khoản được quản trị viên cấp.</p></div>
+      <div><h1 class="text-2xl font-bold">Đăng nhập</h1><p class="text-sm text-slate-500 mt-1">Đăng nhập bằng tài khoản của bạn.</p></div>
       <label class="block text-sm font-semibold">Tên đăng nhập<input id="login-user" autocomplete="username" autocapitalize="none" class="lg-in"></label>
       <label class="block text-sm font-semibold">Mật khẩu<span class="relative block"><input id="login-pass" type="password" autocomplete="current-password" class="lg-in" style="padding-right:64px"><button type="button" id="btn-eye" class="absolute right-2 top-1/2 -translate-y-1/2 mt-0.5 px-2 py-1 text-xs font-bold text-blue-700">Hiện</button></span></label>
       <p id="login-error" role="alert" class="text-sm text-red-600 empty:hidden"></p>
       <button id="btn-login" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl py-3.5 disabled:opacity-60">Đăng nhập</button>
     </form>
+    <form id="reg-form" novalidate class="space-y-3" hidden><h1 class="text-2xl font-bold">Đăng ký tài khoản</h1><label class="block text-sm font-semibold">Họ và tên hiển thị<input id="reg-name" type="text" autocomplete="name" autocapitalize="none" class="lg-in"></label><label class="block text-sm font-semibold">Tên đăng nhập (không dấu, không khoảng trắng)<input id="reg-user" type="text" autocomplete="username" autocapitalize="none" class="lg-in"></label><label class="block text-sm font-semibold">Mật khẩu (từ 6 ký tự)<span class="relative block"><input id="reg-pass" type="password" autocomplete="new-password" autocapitalize="none" class="lg-in" style="padding-right:64px"><button type="button" data-eye="reg-pass" class="absolute right-2 top-1/2 -translate-y-1/2 mt-0.5 px-2 py-1 text-xs font-bold text-blue-700">Hiện</button></span></label><label class="block text-sm font-semibold">Xác nhận mật khẩu<span class="relative block"><input id="reg-pass2" type="password" autocomplete="new-password" autocapitalize="none" class="lg-in" style="padding-right:64px"><button type="button" data-eye="reg-pass2" class="absolute right-2 top-1/2 -translate-y-1/2 mt-0.5 px-2 py-1 text-xs font-bold text-blue-700">Hiện</button></span></label><p id="reg-error" role="alert" class="text-sm text-red-600 empty:hidden"></p><button class="w-full bg-blue-600 text-white font-bold rounded-xl py-3.5 disabled:opacity-60">Tạo tài khoản dùng thử</button></form>
+    <div class="nz-or">hoặc</div><div id="g-btn" class="flex justify-center"><button type="button" id="g-fallback" class="ed-btn w-full">Tiếp tục với Google (Gmail)</button></div><p id="g-msg" role="alert" class="text-sm text-red-600 text-center empty:hidden"></p>
     <div class="mt-7 pt-5 border-t border-slate-200">
       <p class="text-sm text-slate-500 mb-3">Cần tài khoản, quên mật khẩu hoặc muốn đổi máy? Liên hệ quản trị viên:</p>
       <div class="grid grid-cols-2 gap-2">
@@ -417,6 +435,7 @@ html #home-view:not(.fest) .hv-top h2{font-size:26px}
     <button type="button" data-tab="group"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM3 20c0-3.5 2.500-6 6-6s6 2.500 6 6M16 4.500a3.500 3.500 0 010 6.500M17.500 14.500c2.200.8 3.500 2.800 3.500 5.500"/></svg>Làm chung</button>
     <button type="button" data-tab="bank"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5h6l2 2h10v12H3zM3 10h18"/></svg>Kho đề</button>
     <button type="button" id="menu-history"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l4 2"/></svg>Lịch sử</button>
+    <button type="button" id="menu-account" style="--t:#6d28d9"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg>Tài khoản</button>
   </nav></div>
   <div class="hv-panel" data-panel="group" hidden>
     <section class="hv-card"><h3>Vào bài bằng mã</h3><p>Nhập mã 6 ký tự bạn bè hoặc thầy cô gửi.</p><form id="join-form" class="hv-join"><input id="join-code" maxlength="6" placeholder="VD: K7M2QP" aria-label="Mã bài" autocomplete="off"><button class="hm-btn">Tìm bài</button><p id="join-msg" role="status"></p></form></section>
@@ -1141,6 +1160,7 @@ html #home-view:not(.fest) .hv-top h2{font-size:26px}
       try { localStorage.setItem('azota12_name', state.studentName); } catch (e) {}
       state.shuffleQ = document.getElementById('opt-shuffle-q').checked;
       state.shuffleA = document.getElementById('opt-shuffle-a').checked;
+      if (!isVipUser()) state.shuffleQ = state.shuffleA = false;
       state.minutes = document.getElementById('opt-time').value === 'custom' ? Math.max(0, Number(document.getElementById('opt-time-custom').value) || 0) : Number(document.getElementById('opt-time').value);
 
       const sub = EXAM_DATA[state.selectedSubject];
@@ -1183,6 +1203,10 @@ html #home-view:not(.fest) .hv-top h2{font-size:26px}
 
       state.questions = customSubset ? customSubset : prepareQuestions(baseList.filter(readyQuestion));
       if (!state.questions.length) { alert("Chưa có câu nào có đáp án. Hãy kiểm tra đáp án trước."); return; }
+      if (!isVipUser() && state.questions.length > TRIAL_LIMIT) {
+        state.questions = state.questions.slice(0, TRIAL_LIMIT);
+        nzToast('Đang ở chế độ Dùng thử (15 câu/đề) — Nâng cấp VIP để mở toàn bộ');
+      }
       state.answers = {};
       state.flags = {};
       state.submitted = false;
@@ -2113,7 +2137,7 @@ gradePick.id='review-grade'; gradePick.className='ed-in'; gradePick.setAttribute
 gradePick.innerHTML=['10','11','12'].map(g=>`<option value="${g}">Lớp ${g}</option>`).join('');
 document.getElementById('review-name').after(pick,gradePick);
 const dl=document.createElement('button');
-dl.type='button'; dl.className='ed-btn'; dl.textContent='Tải file môn';
+dl.type='button'; dl.className='ed-btn'; dl.textContent='Tải file môn'; dl.id='btn-dl-subject';
 dl.onclick=()=>{const k=EXAM_DATA[state.selectedSubject].subject||viewSubject,a=document.createElement('a');
 const extra=Object.values(EXAM_DATA).filter(e=>e.uploaded&&e.subject===k);
 let text=`(window.EXAM_DATA=window.EXAM_DATA||{}).${k} = ${JSON.stringify(EXAM_DATA[k])};\n`;
@@ -2213,8 +2237,11 @@ if(!txt.trim()) {status.textContent='Hãy chọn tệp hoặc dán nội dung đ
 });
 
 
-    const AUTH_URL='https://script.google.com/macros/s/AKfycbz3LsJbO7miLCStO3oOnG-_dXA3po0goxvu9LV94VVhrlYte6_qEcXoMm2Z01HFkc2Hew/exec';
+    const AUTH_URL='https://script.google.com/macros/s/AKfycbzI7E6J56Tdfo3KYFRqSqMqRu4eeLY5614vydu9SMeo82korBRe6j5TP2Q_SXlZ2-Ix5g/exec';
     const SESSION='nazota12_session2', $=id=>document.getElementById(id);
+    const GOOGLE_CLIENT_ID = 'DÁN_CLIENT_ID_VÀO_ĐÂY';
+    const BANK = {id:'', account:'', name:''}; // VietQR: vd id:'MB', account:'0123456789', name:'NGUYEN VAN A'
+    const TRIAL_LIMIT = 15;
     let device='';
     try{device=localStorage.getItem('nazota12_device')||'';}catch(x){}
     if(!device){device=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);try{localStorage.setItem('nazota12_device',device)}catch(x){}}
@@ -2223,7 +2250,7 @@ if(!txt.trim()) {status.textContent='Hãy chọn tệp hoặc dán nội dung đ
       ['home-navbar','home-view'].forEach(i=>$(i).classList.toggle('hidden',!user));
       if(user){state.studentName=user.name;$('student-name').value=user.name;$('hm-hello').textContent='Chào '+user.name;
         if(lastPick&&EXAM_DATA[lastPick.s]){state.selectedSubject=lastPick.s;state.selectedScope=lastPick.c;state.mode=lastPick.m;$('opt-time').value=String(EXAM_DATA[lastPick.s].defaultMinutes);}
-        renderSetup();
+        renderSetup();nzPaint();
         const code=new URLSearchParams(location.search).get('code'); if(code){$('join-code').value=code;joinExam(code);} }
     }
     async function api(body){
@@ -2334,9 +2361,7 @@ if(!txt.trim()) {status.textContent='Hãy chọn tệp hoặc dán nội dung đ
         const data=await res.json().catch(()=>null);
         if(!data||typeof data.ok!=='boolean')throw new Error('Máy chủ chưa hỗ trợ đăng nhập. Cần cập nhật Code.gs và triển khai lại.');
         if(!data.ok)throw new Error(data.message||'Sai tên đăng nhập hoặc mật khẩu.');
-        const user={user:username,name:String(data.name||username),expires:Date.now()+7*864e5};
-        try{localStorage.setItem(SESSION,JSON.stringify(user))}catch(x){}
-        $('login-form').reset();show(user);
+        enter(username,data);
       }catch(x){err.textContent=x.message;mood('cry','Huhu, chưa vào được.');}
       finally{btn.disabled=false;}
     });
@@ -2371,7 +2396,7 @@ examDB.then(db=>{const r=db.transaction('exams').objectStore('exams').getAll();r
       state.studentName='';$('student-name').value='';
       ['join-msg','share-msg','login-error'].forEach(i=>$(i).textContent='');$('join-code').value='';
       ['share-overlay','history-overlay','cat-toast'].forEach(i=>$(i)?.classList.add('hidden'));
-      $('login-form').reset();$('login-pass').type='password';$('btn-eye').textContent='Hiện';
+      $('login-form').reset();$('reg-form').reset();authTab(false);nzClose();document.body.classList.remove('trial');window.google?.accounts.id.disableAutoSelect();$('login-pass').type='password';$('btn-eye').textContent='Hiện';
       mood('bear_hat','Meo, đăng nhập đi nè!');
       show(null);scrollTo(0,0);
     }
@@ -2381,13 +2406,129 @@ examDB.then(db=>{const r=db.transaction('exams').objectStore('exams').getAll();r
       if(n==='drop'&&e.dataTransfer.files.length){$('upload-file-input').files=e.dataTransfer.files;$('upload-file-input').dispatchEvent(new Event('change'));}
     }));
     document.querySelectorAll('[data-cat]').forEach(i=>i.src=CAT_IMGS[i.dataset.cat]);
+
+    /* ===== VIP, Tài khoản, Đăng ký, Google ===== */
+    function me(){try{return JSON.parse(localStorage.getItem(SESSION))||{}}catch(x){return {}}}
+    function patchMe(o){const u={...me(),...o};try{localStorage.setItem(SESSION,JSON.stringify(u))}catch(x){}return u;}
+    function isVipUser(){const u=me();return u.plan==='vip_lifetime'||(u.plan==='vip_month'&&Number(u.vipExpiredAt)>Date.now());}
+    function planText(){const u=me();return !isVipUser()?'Dùng thử':u.plan==='vip_lifetime'?'VIP Vĩnh viễn':'VIP đến '+new Date(Number(u.vipExpiredAt)).toLocaleDateString('vi-VN');}
+    function nzToast(t){document.querySelector('.nz-toast')?.remove();const d=document.createElement('div');d.className='nz-toast';d.setAttribute('role','status');d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),5000);}
+    function nzPaint(){
+      const u=me(), vip=isVipUser();if(!u.user)return;
+      document.body.classList.toggle('trial',!vip);
+      document.querySelectorAll('.nz-badge').forEach(e=>e.remove());
+      $('hm-hello').textContent='Chào '+u.name;
+      if(vip)[$('hm-hello'),$('nav-subject-badge').parentElement].forEach(el=>{const t=document.createElement('span');t.className='nz-tag nz-badge';t.textContent=planText();el.append(t);});
+      else{$('opt-shuffle-q').checked=$('opt-shuffle-a').checked=false;const p=document.querySelector('.hv [data-panel=bank]');if(!p.hidden)showTab('study');}
+    }
+    function enter(username,d){
+      const user={user:username,name:String(d.name||username),plan:d.plan||'trial',vipExpiredAt:d.vipExpiredAt||null,email:d.email||'',authType:d.authType||'',expires:Date.now()+7*864e5};
+      try{localStorage.setItem(SESSION,JSON.stringify(user))}catch(x){}
+      $('login-form').reset();$('reg-form').reset();show(user);
+    }
+    async function post(body){
+      const r=await fetch(AUTH_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,device}),signal:AbortSignal.timeout(30000)}).catch(()=>{throw new Error('Không kết nối được máy chủ.')});
+      const d=await r.json().catch(()=>null);
+      if(!d?.ok)throw new Error(d?.message||'Máy chủ chưa hỗ trợ tính năng này.');
+      return d;
+    }
+    function authTab(reg){
+      $('login-form').hidden=reg;$('reg-form').hidden=!reg;
+      $('tab-login').setAttribute('aria-selected',!reg);$('tab-reg').setAttribute('aria-selected',reg);
+      $('login-error').textContent=$('reg-error').textContent=$('g-msg').textContent='';
+      mood(reg?'heart_paw':'bear_hat',reg?'Bạn mới hả? Làm quen nha!':'Meo, đăng nhập đi nè!');
+    }
+    $('tab-login').onclick=()=>authTab(false);$('tab-reg').onclick=()=>authTab(true);
+    $('reg-form').addEventListener('submit',async e=>{
+      e.preventDefault();
+      const name=$('reg-name').value.trim(), username=$('reg-user').value.trim(), password=$('reg-pass').value, err=$('reg-error'), btn=e.target.querySelector('button:not([type])');
+      err.textContent=!name||!username||!password?'Nhập đủ các ô.':!/^[A-Za-z0-9_.]{4,30}$/.test(username)?'Tên đăng nhập 4–30 ký tự: chữ không dấu, số, _ hoặc dấu chấm.':password.length<6?'Mật khẩu tối thiểu 6 ký tự.':password!==$('reg-pass2').value?'Mật khẩu xác nhận không khớp.':'';
+      if(err.textContent||btn.disabled)return;
+      btn.disabled=true;mood('loading','Đợi tui tạo tài khoản xíu…');
+      try{await post({action:'register',username,password,name});enter(username,{name});}
+      catch(x){err.textContent=x.message;mood('cry','Huhu, chưa tạo được.');}
+      finally{btn.disabled=false;}
+    });
+    async function onGoogle(res){
+      $('g-msg').textContent='';mood('loading','Đợi tui kiểm tra xíu…');
+      try{const d=await post({action:'googleLogin',credential:res.credential});enter(d.username,{...d,authType:'google'});}
+      catch(x){$('g-msg').textContent=x.message;mood('cry','Huhu, chưa vào được.');}
+    }
+    const gReady=!GOOGLE_CLIENT_ID.startsWith('DÁN');
+    $('g-fallback').onclick=()=>$('g-msg').textContent=gReady?'Chưa tải được Google, thử tải lại trang.':'Chưa cấu hình GOOGLE_CLIENT_ID.';
+    addEventListener('load',()=>{
+      if(!gReady||!window.google)return;
+      google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:onGoogle});
+      $('g-btn').innerHTML='';
+      google.accounts.id.renderButton($('g-btn'),{text:'continue_with',locale:'vi',size:'large',width:Math.min(320,innerWidth-90)});
+    });
+
+    function modal(id,title){
+      const o=document.createElement('div');o.id=id;o.className='nz-ov';o.hidden=true;
+      o.innerHTML=`<div class="nz-box bg-white text-slate-900" role="dialog" aria-modal="true" aria-label="${title}"><div class="nz-head"><span>${title}</span><button type="button" class="ed-btn" data-close>Đóng</button></div><div class="nz-body"></div></div>`;
+      o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-close]'))o.hidden=true;});
+      document.body.append(o);return o.querySelector('.nz-body');
+    }
+    function nzClose(){document.querySelectorAll('.nz-ov').forEach(o=>o.hidden=true);}
+    const accBody=modal('acc-overlay','Tài khoản'), vipBody=modal('vip-overlay','Nâng cấp VIP');
+    addEventListener('keydown',e=>{if(e.key==='Escape')nzClose();});
+
+    function openVip(){
+      nzClose();$('vip-overlay').hidden=false;
+      if(me().plan==='vip_lifetime'){vipBody.textContent='Bạn đang dùng VIP Vĩnh viễn rồi nè.';return;}
+      vipBody.innerHTML=`<div class="nz-grid">
+        <button type="button" class="nz-plan" data-plan="vip_month"><strong>VIP Tháng</strong><b>19.000đ</b>30 ngày<ul><li>Mở toàn bộ câu hỏi, không giới hạn lượt</li><li>Đảo câu/đáp án, làm lại câu sai, tạo mã làm chung</li><li>Kho đề: nhập Word/TXT, link Azota, xuất Word, AI giải đề</li></ul></button>
+        <button type="button" class="nz-plan best" data-plan="vip_lifetime"><em>Tiết kiệm nhất • Khuyên dùng</em><br><strong>VIP Vĩnh viễn</strong><b>39.000đ</b>Trả 1 lần<ul><li>Đầy đủ quyền lợi gói tháng</li><li>Dùng trọn đời, cập nhật miễn phí đề và tính năng mới</li></ul></button></div>`;
+      vipBody.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>pay(b.dataset.plan));
+    }
+    function pay(plan){
+      const amount=plan==='vip_month'?19000:39000, note=`NAZOTA ${me().user} ${plan==='vip_month'?'VIP19':'VIP39'}`;
+      const qr=BANK.id&&BANK.account?`<img alt="Mã VietQR" src="https://img.vietqr.io/image/${BANK.id}-${BANK.account}-compact2.png?amount=${amount}&addInfo=${encodeURIComponent(note)}&accountName=${encodeURIComponent(BANK.name)}">`:'Khung mã VietQR<br>(điền số tài khoản vào biến BANK)';
+      vipBody.innerHTML=`<div class="text-center text-sm"><p class="text-2xl font-bold">${amount.toLocaleString('vi-VN')}đ</p><div class="nz-qr">${qr}</div><p>Nội dung chuyển khoản:</p><p class="font-bold break-all" id="pay-note"></p>
+        <p class="my-2"><button type="button" class="ed-btn" id="pay-copy">Sao chép</button> <button type="button" class="ed-btn" id="pay-back">Đổi gói</button></p>
+        <button type="button" class="hm-btn w-full" id="pay-done">Tôi đã chuyển khoản</button><p id="pay-msg" role="status" class="my-2 font-semibold"></p>
+        <p>Cần kích hoạt nhanh: <a class="underline font-bold" target="_blank" rel="noopener" href="https://zalo.me/0898362548">Zalo 0898362548</a> hoặc <a class="underline font-bold" target="_blank" rel="noopener" href="https://web.facebook.com/hochi69?locale=vi_VN">Facebook hochi69</a></p></div>`;
+      $('pay-note').textContent=note;$('pay-back').onclick=openVip;
+      $('pay-copy').onclick=()=>navigator.clipboard.writeText(note).then(()=>$('pay-copy').textContent='Đã sao chép').catch(()=>$('pay-copy').textContent='Hãy chép tay dòng trên');
+      $('pay-done').onclick=async e=>{const b=e.target;b.disabled=true;$('pay-msg').textContent='Đang gửi…';
+        try{await api({action:'requestVip',plan,amount,note});$('pay-msg').textContent='Đã ghi nhận, chờ duyệt. Duyệt xong hãy tải lại trang.';}
+        catch(x){$('pay-msg').textContent=x.message;b.disabled=false;}};
+    }
+    function openAccount(){
+      const u=me();
+      accBody.innerHTML=`<div class="text-sm space-y-1"><p>Tên đăng nhập: <b id="acc-user" class="break-all"></b></p><p>Tên hiển thị: <b id="acc-show"></b></p><p>Gói: <b>${planText()}</b></p>${u.plan==='vip_lifetime'?'':'<button type="button" class="hm-btn" id="acc-vip">Nâng cấp VIP</button>'}</div>
+        <form id="name-form" class="mt-4 space-y-2"><label class="block text-sm font-semibold">Đổi tên hiển thị<input id="acc-name" maxlength="50" class="lg-in"></label><button class="ed-btn">Lưu tên</button><p id="name-msg" role="status" class="text-sm"></p></form>
+        ${u.authType==='google'?'':`<form id="pw-form" class="mt-4 space-y-2" novalidate><b>Đổi mật khẩu</b>${[['pw-old','Mật khẩu hiện tại'],['pw-new','Mật khẩu mới'],['pw-new2','Xác nhận mật khẩu mới']].map(([i,l])=>`<label class="block text-sm font-semibold">${l}<span class="relative block"><input id="${i}" type="password" class="lg-in" style="padding-right:64px"><button type="button" data-eye="${i}" class="absolute right-2 top-1/2 -translate-y-1/2 text-xs font-bold text-blue-700">Hiện</button></span></label>`).join('')}<button class="ed-btn">Đổi mật khẩu</button><p id="pw-msg" role="status" class="text-sm font-semibold"></p></form>`}`;
+      $('acc-user').textContent=u.user;$('acc-show').textContent=$('acc-name').value=u.name;
+      if($('acc-vip'))$('acc-vip').onclick=openVip;
+      $('name-form').onsubmit=async e=>{e.preventDefault();const name=clean($('acc-name').value.trim()), m=$('name-msg');
+        if(!name){m.textContent='Tên không được để trống.';return;}
+        m.textContent='Đang lưu…';
+        try{await api({action:'updateProfile',name});patchMe({name});state.studentName=$('student-name').value=$('acc-show').textContent=name;try{localStorage.setItem('azota12_name',name)}catch(x){}nzPaint();m.textContent='Đã lưu tên mới.';}
+        catch(x){m.textContent=x.message;}};
+      if($('pw-form'))$('pw-form').onsubmit=async e=>{e.preventDefault();const oldPassword=$('pw-old').value, newPassword=$('pw-new').value, m=$('pw-msg');
+        m.textContent=!oldPassword?'Nhập mật khẩu hiện tại.':newPassword.length<6?'Mật khẩu mới tối thiểu 6 ký tự.':newPassword!==$('pw-new2').value?'Mật khẩu xác nhận không khớp.':'';
+        if(m.textContent)return;m.textContent='Đang đổi…';
+        try{await api({action:'changePassword',oldPassword,newPassword});e.target.reset();m.textContent='Đổi mật khẩu thành công.';}
+        catch(x){m.textContent=x.message;}};
+      $('acc-overlay').hidden=false;
+    }
+    $('menu-account').onclick=openAccount;
+    addEventListener('click',e=>{const b=e.target.closest('[data-eye]');if(!b)return;const i=$(b.dataset.eye), on=i.type==='password';i.type=on?'text':'password';b.textContent=on?'Ẩn':'Hiện';});
+    // chặn tính năng VIP trước khi các sự kiện cũ chạy
+    document.addEventListener('click',e=>{
+      if(!me().user||isVipUser())return;
+      const lb=e.target.closest('label');
+      if(e.target.closest('#btn-share,#btn-retry-wrong,[data-tab=bank],#btn-open-upload,#btn-review-bank,#btn-dl-subject,#btn-save-azota,#btn-parse-upload,#review-export')||lb?.querySelector('#opt-shuffle-q,#opt-shuffle-a')||e.target.matches('#opt-shuffle-q,#opt-shuffle-a')){
+        e.preventDefault();e.stopImmediatePropagation();openVip();}
+    },true);
     let saved=null;try{saved=JSON.parse(localStorage.getItem(SESSION))}catch(x){}
     const valid=saved&&saved.expires>Date.now();
     show(valid?saved:null);
     if(!valid)fetch(AUTH_URL,{mode:'no-cors'}).catch(()=>{});
     // tài khoản bị mở khóa hoặc chuyển sang máy khác thì đăng xuất
     if(valid)fetch(AUTH_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'check',username:saved.user,device})})
-      .then(r=>r.json()).then(r=>{if(r.ok===false&&!r.message){logout();}}).catch(()=>{});
+      .then(r=>r.json()).then(r=>{if(r.ok===false&&!r.message){logout();}else if(r.ok&&r.plan){patchMe({plan:r.plan,vipExpiredAt:r.vipExpiredAt||null,...(r.name&&{name:r.name})});nzPaint();}}).catch(()=>{});
   </script>
 
   <!-- Cute Cat Floating Toast -->
