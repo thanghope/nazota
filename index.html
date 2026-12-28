@@ -362,6 +362,7 @@ body.trial :is(#btn-share,#btn-retry-wrong,[data-tab=bank],label:has(#opt-shuffl
 body.trial .hv-menu [data-tab=bank]{position:relative}body.trial .hv-menu [data-tab=bank]::after{position:absolute;top:2px;right:2px;margin:0}
 .nz-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;z-index:70;width:max-content;max-width:92vw;background:#1d4e79;color:#fff;border-radius:12px;padding:10px 16px;font-size:13px;font-weight:600}
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -2237,10 +2238,10 @@ if(!txt.trim()) {status.textContent='Hãy chọn tệp hoặc dán nội dung đ
 });
 
 
-    const AUTH_URL='https://script.google.com/macros/s/AKfycbzI7E6J56Tdfo3KYFRqSqMqRu4eeLY5614vydu9SMeo82korBRe6j5TP2Q_SXlZ2-Ix5g/exec';
+    const AUTH_URL='https://script.google.com/macros/s/AKfycbzrTBGk-jb3WH4vgScDnVzOZv92Yw24kwBSviVzrJPP3AjcxFWEBNqGCSocfFuFC9tFHw/exec';
     const SESSION='nazota12_session2', $=id=>document.getElementById(id);
     const GOOGLE_CLIENT_ID = 'DÁN_CLIENT_ID_VÀO_ĐÂY';
-    const BANK = {id:'', account:'', name:''}; // VietQR: vd id:'MB', account:'0123456789', name:'NGUYEN VAN A'
+    const BANK = {bin:'970422', account:'VQRQ0003c96iq', name:'HO CHI THANG', phone:'0898362548'}; // MB Bank, lấy từ mã QR
     const TRIAL_LIMIT = 15;
     let device='';
     try{device=localStorage.getItem('nazota12_device')||'';}catch(x){}
@@ -2481,14 +2482,33 @@ examDB.then(db=>{const r=db.transaction('exams').objectStore('exams').getAll();r
         <button type="button" class="nz-plan best" data-plan="vip_lifetime"><em>Tiết kiệm nhất • Khuyên dùng</em><br><strong>VIP Vĩnh viễn</strong><b>39.000đ</b>Trả 1 lần<ul><li>Đầy đủ quyền lợi gói tháng</li><li>Dùng trọn đời, cập nhật miễn phí đề và tính năng mới</li></ul></button></div>`;
       vipBody.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>pay(b.dataset.plan));
     }
+    function vietQR(amount,note){
+      const f=(id,v)=>id+String(v.length).padStart(2,'0')+v;
+      const acc=f('00','A000000727')+f('01',f('00',BANK.bin)+f('01',BANK.account))+f('02','QRIBFTTA');
+      const s=f('00','01')+f('01','12')+f('38',acc)+f('53','704')+f('54',String(amount))+f('58','VN')+f('62',f('01','NPS6869')+f('08',note))+'6304';
+      let c=0xFFFF;
+      for(const ch of s){c^=ch.charCodeAt(0)<<8;for(let i=0;i<8;i++)c=(c&0x8000?(c<<1)^0x1021:c<<1)&0xFFFF;}
+      return s+c.toString(16).toUpperCase().padStart(4,'0');
+    }
+    // nội dung CK: bỏ dấu, bỏ ký tự lạ; không bao giờ chứa mật khẩu
+    function payNote(user,code){
+      const u=user.split('@')[0].normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').replace(/[^A-Za-z0-9]/g,'').slice(0,18);
+      const full=`NAZOTA ${u} ${code}`;
+      return full.length<=25?full:`${u} ${code}`;
+    }
     function pay(plan){
-      const amount=plan==='vip_month'?19000:39000, note=`NAZOTA ${me().user} ${plan==='vip_month'?'VIP19':'VIP39'}`;
-      const qr=BANK.id&&BANK.account?`<img alt="Mã VietQR" src="https://img.vietqr.io/image/${BANK.id}-${BANK.account}-compact2.png?amount=${amount}&addInfo=${encodeURIComponent(note)}&accountName=${encodeURIComponent(BANK.name)}">`:'Khung mã VietQR<br>(điền số tài khoản vào biến BANK)';
-      vipBody.innerHTML=`<div class="text-center text-sm"><p class="text-2xl font-bold">${amount.toLocaleString('vi-VN')}đ</p><div class="nz-qr">${qr}</div><p>Nội dung chuyển khoản:</p><p class="font-bold break-all" id="pay-note"></p>
+      const amount=plan==='vip_month'?19000:39000, code=plan==='vip_month'?'VIP19':'VIP39';
+      let note=payNote(me().user,code);
+      vipBody.innerHTML=`<div class="text-center text-sm"><p class="text-2xl font-bold">${amount.toLocaleString('vi-VN')}đ</p><label class="block font-semibold mt-2">Tên đăng nhập cần nâng cấp<input id="pay-user" autocapitalize="none" maxlength="60" class="lg-in text-center"></label><p class="mt-1">Không nhập mật khẩu vào đây.</p><div class="nz-qr" style="background:#fff;border-style:solid;padding:10px;color:#0f172a"><div id="pay-qr"></div></div><p class="font-semibold">MB Bank • ${BANK.name} • ${BANK.phone}</p><p class="mt-2">Nội dung chuyển khoản:</p><p class="font-bold break-all" id="pay-note"></p>
         <p class="my-2"><button type="button" class="ed-btn" id="pay-copy">Sao chép</button> <button type="button" class="ed-btn" id="pay-back">Đổi gói</button></p>
         <button type="button" class="hm-btn w-full" id="pay-done">Tôi đã chuyển khoản</button><p id="pay-msg" role="status" class="my-2 font-semibold"></p>
         <p>Cần kích hoạt nhanh: <a class="underline font-bold" target="_blank" rel="noopener" href="https://zalo.me/0898362548">Zalo 0898362548</a> hoặc <a class="underline font-bold" target="_blank" rel="noopener" href="https://web.facebook.com/hochi69?locale=vi_VN">Facebook hochi69</a></p></div>`;
-      $('pay-note').textContent=note;$('pay-back').onclick=openVip;
+      const draw=()=>{$('pay-note').textContent=note;const box=$('pay-qr');box.innerHTML='';
+        if(window.QRCode)new QRCode(box,{text:vietQR(amount,note),width:200,height:200,correctLevel:QRCode.CorrectLevel.M});
+        else box.textContent='Không tải được mã QR, hãy chuyển khoản theo thông tin bên dưới.';};
+      $('pay-user').value=me().user;draw();
+      $('pay-user').oninput=e=>{note=payNote(e.target.value,code);$('pay-copy').textContent='Sao chép';draw();};
+      $('pay-back').onclick=openVip;
       $('pay-copy').onclick=()=>navigator.clipboard.writeText(note).then(()=>$('pay-copy').textContent='Đã sao chép').catch(()=>$('pay-copy').textContent='Hãy chép tay dòng trên');
       $('pay-done').onclick=async e=>{const b=e.target;b.disabled=true;$('pay-msg').textContent='Đang gửi…';
         try{await api({action:'requestVip',plan,amount,note});$('pay-msg').textContent='Đã ghi nhận, chờ duyệt. Duyệt xong hãy tải lại trang.';}
