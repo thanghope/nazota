@@ -2897,6 +2897,10 @@ html.dark #pomo{--bg1:#1b2036;--fg:#e4e9ff;--ln:#333c5e;--ac:#5b8fd6}
 #pomo-box div{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:6px;margin-top:10px}
 #pomo-box div button{min-height:40px;border-radius:10px;border:1px solid var(--ln);background:none;color:inherit;font-size:13px}
 #pomo-box div #pomo-go{background:var(--ac);border-color:var(--ac);color:var(--c-fff)}
+#pomo-cfg{margin-top:10px;font-size:13px;text-align:left}
+#pomo-cfg summary{cursor:pointer;text-align:center;font-weight:700}
+#pomo-cfg label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}
+#pomo-cfg input{width:64px;padding:4px 8px;border:1px solid var(--ln);border-radius:8px;background:transparent;color:inherit;text-align:center}
 #pomo-box small{display:block;margin-top:8px;font-size:12px;opacity:.65}
 @media(max-width:860px){
 #pomo{right:10px;bottom:calc(142px + env(safe-area-inset-bottom))}
@@ -2911,6 +2915,12 @@ html.dark #pomo{--bg1:#1b2036;--fg:#e4e9ff;--ln:#333c5e;--ac:#5b8fd6}
 <span id="pomo-mode"></span><strong id="pomo-time"></strong>
 <div><button type="button" id="pomo-go"></button><button type="button" id="pomo-skip">Bỏ qua</button><button type="button" id="pomo-reset">Đặt lại</button></div>
 <small id="pomo-count"></small>
+<details id="pomo-cfg"><summary>Chỉnh thời gian</summary>
+<label>Tập trung (phút)<input type="number" data-k="work" min="1" max="180" inputmode="numeric"></label>
+<label>Nghỉ ngắn (phút)<input type="number" data-k="short" min="1" max="60" inputmode="numeric"></label>
+<label>Nghỉ dài (phút)<input type="number" data-k="long" min="1" max="90" inputmode="numeric"></label>
+<label>Số phiên trước nghỉ dài<input type="number" data-k="every" min="1" max="12" inputmode="numeric"></label>
+</details>
 </div>
 <button type="button" id="pomo-pill" aria-expanded="false" aria-controls="pomo-box"></button>
 </div>
@@ -2918,6 +2928,8 @@ html.dark #pomo{--bg1:#1b2036;--fg:#e4e9ff;--ln:#333c5e;--ac:#5b8fd6}
 (()=>{
 const el=id=>document.getElementById(id),root=el('pomo');
 const MIN={work:25,short:5,long:15},NAME={work:'Tập trung',short:'Nghỉ ngắn',long:'Nghỉ dài'};
+MIN.every=4;
+try{const c=JSON.parse(localStorage.getItem('nz_pomo_min'));for(const k in MIN)if(c&&c[k]>=1)MIN[k]=c[k];}catch(e){}
 let st={mode:'work',left:MIN.work*60,end:0,done:0},ac;
 try{st={...st,...JSON.parse(localStorage.getItem('nz_pomo'))};}catch(e){}
 const save=()=>{try{localStorage.setItem('nz_pomo',JSON.stringify(st));}catch(e){}};
@@ -2927,7 +2939,7 @@ function beep(){
  [0,.25,.5].forEach(t=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=.12;o.connect(g).connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+.15);});
 }
 function next(count){
- if(st.mode==='work'){if(count)st.done++;st.mode=count&&st.done%4===0?'long':'short';}else st.mode='work';
+ if(st.mode==='work'){if(count)st.done++;st.mode=count&&st.done%MIN.every===0?'long':'short';}else st.mode='work';
  st.end=0;st.left=MIN[st.mode]*60;
 }
 function paint(){
@@ -2937,7 +2949,7 @@ function paint(){
  el('pomo-go').textContent=st.end?'Tạm dừng':'Bắt đầu';
  el('pomo-count').textContent='Đã xong '+st.done+' phiên';
  root.classList.toggle('rest',st.mode!=='work');
- el('pomo-box').style.setProperty('--p',(100-n/(MIN[st.mode]*60)*100)+'%');
+ el('pomo-box').style.setProperty('--p',Math.max(0,100-n/(MIN[st.mode]*60)*100)+'%');
 }
 function tick(){
  if(st.end&&left()===0){next(true);save();beep();el('pomo-box').hidden=false;}
@@ -2962,6 +2974,17 @@ el('pomo-go').onclick=()=>{
 };
 el('pomo-skip').onclick=()=>{next(false);save();paint();};
 el('pomo-reset').onclick=()=>{st={mode:'work',left:MIN.work*60,end:0,done:0};save();paint();};
+el('pomo-cfg').querySelectorAll('input').forEach(i=>{
+ const k=i.dataset.k;i.value=MIN[k];
+ i.onchange=()=>{
+  const v=Math.round(Number(i.value));
+  if(!(v>=1)){i.value=MIN[k];return;}
+  MIN[k]=Math.min(v,Number(i.max));i.value=MIN[k];
+  try{localStorage.setItem('nz_pomo_min',JSON.stringify(MIN));}catch(e){}
+  if(k===st.mode&&!st.end){st.left=MIN[k]*60;save();}
+  paint();
+ };
+});
 setInterval(tick,500);setOn(on);
 })();
 </script>
