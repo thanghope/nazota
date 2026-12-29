@@ -1453,7 +1453,7 @@ body.trial .hv-menu [data-tab=vocab]{position:relative}body.trial .hv-menu [data
                 ${flagged ? 'Đã cắm cờ' : 'Cắm cờ'}
               </button>
             </div>
-            <div class="mt-3 text-sm sm:text-base font-medium text-slate-900 whitespace-pre-line leading-relaxed">${escapeHtml(q.q)}</div>
+            <div class="mt-3 text-sm sm:text-base font-medium text-slate-900 whitespace-pre-line leading-relaxed">${qHtml(q.q)}</div>
             ${(q.images || []).map(src => `<img src="${escapeHtml(src)}" alt="Hình của câu hỏi" class="max-w-full max-h-96 object-contain my-3">`).join('')}
             ${bodyHtml}
             ${expHtml}
@@ -3924,6 +3924,20 @@ new MutationObserver(paint).observe(box,{childList:true,subtree:true});
 *,*::before,*::after{cursor:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAECklEQVR4nMWWb0zVZRTHP8/DDVjaxBVYbZWvZCtcyyagWStfOCPlX4xK3dhYoysbW60FOItlWFZu1eZqUHQrxysSkT/3H1s0ULd0K7fQmtRWWwkqIkHAgPu7z+kF8ONe7uW/2Hl19zznns/3Oef3nPMoboONPJMu/ZueYM2F06xuO69C9/RKgl0ulwxtT5XgJHLgsScZ2p4qt0WAy+WSDRszqNvnRGFYc+F0VBErImB3Y6YAdHV6SE7J4Nu9ToCoItRsQZZqu05lTwRWQk5fFgDJKc9y+aKX/NoqW8CUoFsqYAoeVODtTgfAFZcEaJJTdnL5oscWMWW3pAR/9nVKTkOmXdfWK6kccZYBUDh2HTB0XfKz4ZGd1O0rCvvvsjPwe885efXcEQBEgrh7tvLO/nIqqj6wfbRoauLvASA5JcPOxOq282pZAva05MmgZU1CDE1Xt1LpLOOtEPiEGXD7ceUWhK0WFhYuXcBLTXkyjIUx8C/xdFx5lPec5RyoPgrKhDt7vCCAAldOgQ2HJZYg62SuGATRwsB4HL+NP03x3iIqqo6G+WkB43WDzPjUWtpt7qIFZNZnSTBGoQBfTxrrEu7mhR3ZfFTnCncUDR53ZIAQ+KIF7KrPFmImfn//9zbKikro7/uHjxtqQMXYfg6JwfL4AGtOOIBjofDnTj4vSADQtPy1mYr9Jbxb/QkBJWFwRFBuN6jplq+0IE0dUQ+7oD6Q15ArDm0gRuPvTuN952t8+lUV4xhMSNjYgAKPb0JUiM0GX5CAF5vzZVQZggj+a49TXlDC4eNVDATHEB0SVzRWW2tE8B5X7Zzx5xTQ2f2DDAXHARgYvZN7Ex/k5s0+hkZHsWT6qjmMQQ32YayQmovFtuT13Jf0wJzf2aybf/T+KiVnDoIyjIyv4lLgKfJ3ZHHsxNfhJ7AM+kYP1o8/22uxOob16+Lp+sIz70c+awZKzh4AZdCi6ejdyOt7ijhW/02YTyxgRsbC4GhNIBBYEBxmycDUVEM07u7NVBaX8maUJoP/O8xkiSb8BYVB3GcWfL0jMmDDMfivp3GouDwCriwFvtZwuGXBHXpRcJiRgSm4Fmi+toXDr5RycMZg0WIwPi+YEO3KQZxlMeaNbDTzmR1l+uTgvrqFQ0VvRMABjMcfDgceTrprSXBbwPQzStHSk87bzlIqqj+M9Pb4IpY23Z/AL1+eWvJU1TJcIxYKMQ6au9OoLCqNnOeiocULEt7heusa+OnzxmW9KZQM19hR1fEb0b3c3oil/toTrE1IXPaLav5hFAVOS7tam5C4XDYQeg3bG6PAI2sebaQuxxyhcHnorL2hPhtccTiAVqteXpjnCsBhsgQqo/l/gcNEJ7RvgXh2RzpkNK8YHOA/Tla4G4yL9o8AAAAASUVORK5CYII=") 0 31,auto!important}
 input:not([type=checkbox],[type=radio],[type=button],[type=submit],[type=file],[type=range]),textarea,[contenteditable=true]{cursor:text!important}
 button:disabled,button:disabled *{cursor:not-allowed!important}
+</style>
+<script>
+// Các dòng dạng "| ô | ô |" trong đề được vẽ thành bảng
+function qHtml(t){
+  return escapeHtml(t).replace(/(?:^\|.*\|[ \t]*(?:\r?\n|$))+/gm,block=>'<div class="q-table"><table>'+block.trim().split(/\r?\n/).map((row,i)=>{
+    const tag=i?'td':'th';
+    return '<tr>'+row.trim().slice(1,-1).split('|').map(c=>`<${tag}>${c.trim()}</${tag}>`).join('')+'</tr>';
+  }).join('')+'</table></div>');
+}
+</script>
+<style>
+.q-table{overflow-x:auto;margin:10px 0;white-space:normal}
+.q-table table{width:100%;border-collapse:collapse;font-size:.92em}
+.q-table :is(th,td){border:1px solid currentColor;padding:6px 10px;text-align:left;vertical-align:top}
 </style>
 </body>
 </html>
