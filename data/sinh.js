@@ -25,7 +25,7 @@
    "num": 4,
    "q": "(NB) Trong quá trình nhân đôi DNA, enzyme xúc tác nối các đoạn Okazaki là",
    "opts": {
-    "A": "RNA ppolymerase.",
+    "A": "RNA polymerase.",
     "B": "restrictase.",
     "C": "ligase.",
     "D": "DNA polymerase."

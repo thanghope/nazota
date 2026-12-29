@@ -920,7 +920,7 @@
     {
      "label": "a",
      "text": "Thẻ <img> là thẻ đôi và yêu cầu phải có thuộc tính src để chỉ đường dẫn tới tệp ảnh.",
-     "ans": true
+     "ans": false
     },
     {
      "label": "b",

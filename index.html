@@ -3791,5 +3791,27 @@ html.dark #vc{--v-bg:#232242;--v-line:#3b3963;--v-ink:#eceefa;--v-mu:#a3a8c3;--v
 #vc .hv-field{margin-bottom:12px}#vc #vc-set{width:100%}
 #vc :focus-visible{outline:2px solid var(--v-ac);outline-offset:2px}
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Màn làm bài: chế độ tập trung */
+#exam-view{--f-bg:#eef0ed;--f-card:#fcfcfa;--f-line:#dcdfda;--f-ink:#252a28;--f-ac:#2f5d50;background:var(--f-bg);color:var(--f-ink);min-height:100vh}
+html.dark #exam-view{--f-bg:#181a19;--f-card:#212422;--f-line:#343936;--f-ink:#d9ddd9;--f-ac:#8fbcab;--bg:#181a19;--card:#212422;--soft:#2b2f2c;--line:#343936;--ac:#8fbcab}
+#exam-view,#exam-view button{font-family:'Source Sans 3',system-ui,sans-serif}
+#exam-view header,#exam-view aside,#exam-view [id^="qcard-"],#result-banner{background:var(--f-card)!important;border-color:var(--f-line)!important;box-shadow:none!important;border-radius:12px}
+#exam-view header{border-radius:0}
+#questions-container{max-width:780px;margin-inline:auto}
+#result-banner{max-width:780px;margin-inline:auto}
+#questions-container [id^="qcard-"]{font-size:19px;line-height:1.65;padding:28px}
+#questions-container .opt-btn{font-size:18px;line-height:1.5;border-color:var(--f-line);grid-column:1/-1}
+#questions-container .grid:has(>.opt-btn){grid-template-columns:1fr}
+#questions-container .opt-btn.bg-white{background:var(--f-card)!important}
+@media(hover:hover){#questions-container .opt-btn:hover:not(:disabled){background:rgba(47,93,80,.08)!important;border-color:var(--f-ac)!important}}
+#exam-view #progress-bar,#exam-view #btn-submit-top,#exam-view aside button.bg-blue-600{background:#2f5d50!important;color:#fff!important}
+#exam-view #nz-nav button{font-size:14px;white-space:nowrap;padding:8px 10px;border-color:var(--f-line)}
+#exam-view #nz-nav b{font-size:14px;white-space:nowrap}
+body:has(#exam-view:not(.hidden)) #cat-toast{display:none!important}
+#exam-view:has(#result-banner:not(.hidden)) :is(#timer-box,#btn-submit-top){display:none}
+#res-cat-img{display:none}
+</style>
 </body>
 </html>
