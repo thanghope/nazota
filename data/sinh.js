@@ -1080,7 +1080,7 @@
     {
      "label": "c",
      "text": "Xác suất sinh ra 1 người con trai bình thường của họ là 75%",
-     "ans": true
+     "ans": false
     },
     {
      "label": "d",
