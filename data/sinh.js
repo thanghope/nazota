@@ -1396,6 +1396,19 @@
    },
    "ans": "A"
   },
+    {
+   "lesson": "BÀI 18: DI TRUYỀN HỌC QUẦN THỂ",
+   "type": "mcq",
+   "num": 1,
+   "q": "Một quần thể tự thụ phấn bắt buộc có tỉ lệ kiểu gen ở thế hệ xuất phát là 0,2AA : 0,5Aa : 0,3 aa = 1. Sau một số thế hệ tự thụ phấn (n) người ta thấy tỉ lệ thể đồng hợp lặn là aa = 0,51875. Vậy cần có bao nhiêu thế hệ?",
+   "opts": {
+    "A": "n=1.",
+    "B": "n=2.",
+    "C": "n=3.",
+    "D": "n=4."
+   },
+   "ans": "B"
+  },
   {
    "lesson": "BÀI 18: DI TRUYỀN HỌC QUẦN THỂ",
    "type": "tf",
