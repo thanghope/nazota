@@ -754,14 +754,15 @@
    "lesson": "BÀI 11: LIÊN KẾT GENE VÀ HOÁN VỊ GENE",
    "type": "mcq",
    "num": 23,
-   "q": "Một nhà chọn giống cho lai phân tích các cá thể dị hợp 2 cặp gen thuộc các loài khác nhau. Kết quả thu được ở đời con và kết luận về quy luật di truyền được ghi nhận ở bảng sau: Phép lai và kết quả đời con lai phân tích Quy luật di truyền (1) Dd, Ee x dd, ee → Fa = 3:3:1:1 (a) Liên kết gen hoàn toàn (2) Aa, Bb x aa, bb → Fa = 1:1 (b) Phân li độc lập (3) Mm, Nn x mm,nn → F1 = 1:1:1:1 (c) Liên kết gen không hoàn toàn Biết rằng các gen nằm trên nhiễm sắc thể thường, mỗi gen quy định một tính trạng, alen trội là trội hoàn toàn. Trong các tổ hợp ghép đôi ở các phương án dưới đây, phương án nào đúng?",
+   "q": "Một nhà chọn giống cho lai phân tích các cá thể dị hợp 2 cặp gen thuộc các loài khác nhau. Kết quả thu được ở đời con và kết luận về quy luật di truyền được ghi nhận ở bảng sau:\n| Phép lai và kết quả đời con lai phân tích | Quy luật di truyền |\n| (1) Dd, Ee x dd, ee → Fa = 3:3:1:1 | (a) Liên kết gen hoàn toàn |\n| (2) Aa, Bb x aa, bb → Fa = 1:1 | (b) Phân li độc lập |\n| (3) Mm, Nn x mm, nn → F1 = 1:1:1:1 | (c) Liên kết gen không hoàn toàn |\nBiết rằng các gen nằm trên nhiễm sắc thể thường, mỗi gen quy định một tính trạng, alen trội là trội hoàn toàn. Trong các tổ hợp ghép đôi ở các phương án dưới đây, phương án nào đúng?",
    "opts": {
     "A": "(1)-(a), (2)-(c), (3)-(b).",
     "B": "(1)-(b), (2)-(a), (3)-(c).",
     "C": "(1)-(a), (2)-(b), (3)-(c).",
     "D": "(1)-(c), (2)-(a), (3)-(b)."
    },
-   "ans": "D"
+   "ans": "D",
+   "exp": "(1) tỉ lệ 3:3:1:1 có 4 loại không bằng nhau nên là liên kết không hoàn toàn (c). (2) tỉ lệ 1:1 nên là liên kết hoàn toàn (a). (3) tỉ lệ 1:1:1:1 ứng với phân li độc lập (b)."
   },
   {
    "lesson": "BÀI 11: LIÊN KẾT GENE VÀ HOÁN VỊ GENE",

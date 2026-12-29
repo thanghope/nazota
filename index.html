@@ -1432,7 +1432,7 @@ body.trial .hv-menu [data-tab=vocab]{position:relative}body.trial .hv-menu [data
           const val = state.answers[idx] ?? '';
           bodyHtml = `
             <div class="mt-3 flex flex-col sm:flex-row gap-2 items-start sm:items-center">
-              <input data-shortidx="${idx}" type="text" value="${escapeHtml(val)}" placeholder="Nhập đáp số của bạn..." class="w-full sm:w-64 px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-blue-600 text-sm font-medium" ${state.submitted ? 'disabled' : ''} />
+              <input data-shortidx="${idx}" type="text" value="${escapeHtml(val)}" placeholder="Nhập đáp số rồi nhấn Enter" class="w-full sm:w-64 px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-blue-600 text-sm font-medium" ${state.submitted ? 'disabled' : ''} />
               ${showAns ? `<span class="text-sm font-bold text-green-700 bg-green-50 px-3 py-1.5 rounded-xl border border-green-200">Đáp án: ${escapeHtml(q.ans)}</span>` : ''}
             </div>`;
         }
@@ -1517,6 +1517,10 @@ body.trial .hv-menu [data-tab=vocab]{position:relative}body.trial .hv-menu [data
           const idx = Number(inp.getAttribute('data-shortidx'));
           state.answers[idx] = inp.value;
           renderSheet();
+        });
+        // Luyện tập: gõ xong nhấn Enter (hoặc bấm ra ngoài) thì hiện đáp án
+        inp.addEventListener('change', () => {
+          if (state.mode === 'practice' && !state.submitted && inp.value.trim()) renderQuestions(Number(inp.getAttribute('data-shortidx')));
         });
       });
       root.querySelectorAll('[data-flag]').forEach(btn => {
