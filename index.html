@@ -352,8 +352,8 @@ html #home-view:not(.fest) .hv-top h2{font-size:26px}
 .nz-tag{display:inline-block;background:#fbbf24;color:#422006;border-radius:99px;padding:1px 8px;font-size:11px;font-weight:800;margin-left:6px;vertical-align:middle;white-space:nowrap}
 .nz-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:18px}.nz-tabs button{border:1px solid var(--c-cbd5e1);border-radius:10px;padding:9px;font-weight:700;font-size:13px}.nz-tabs [aria-selected=true]{background:var(--c-1d4e79);color:var(--c-fff)}
 .nz-or{display:flex;align-items:center;gap:10px;margin:16px 0;font-size:12px;color:#64748b}.nz-or:before,.nz-or:after{content:"";flex:1;border-top:1px solid var(--c-cbd5e1)}
-body.trial :is(#btn-share,#btn-retry-wrong,[data-tab=bank],label:has(#opt-shuffle-q),label:has(#opt-shuffle-a))::after{content:"VIP";background:#fbbf24;color:#422006;border-radius:99px;padding:0 6px;font-size:10px;font-weight:800;margin-left:6px}
-body.trial .hv-menu [data-tab=bank]{position:relative}body.trial .hv-menu [data-tab=bank]::after{position:absolute;top:2px;right:2px;margin:0}
+body.trial :is(#btn-share,#btn-retry-wrong,[data-tab=vocab],#btn-open-upload,#btn-review-bank,#btn-dl-subject,label:has(#opt-shuffle-q),label:has(#opt-shuffle-a))::after{content:"VIP";background:#fbbf24;color:#422006;border-radius:99px;padding:0 6px;font-size:10px;font-weight:800;margin-left:6px}
+body.trial .hv-menu [data-tab=vocab]{position:relative}body.trial .hv-menu [data-tab=vocab]::after{position:absolute;top:2px;right:2px;margin:0}
 .nz-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;z-index:70;width:max-content;max-width:92vw;background:var(--c-1d4e79);color:var(--c-fff);border-radius:12px;padding:10px 16px;font-size:13px;font-weight:600}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -442,7 +442,7 @@ body.trial .hv-menu [data-tab=bank]{position:relative}body.trial .hv-menu [data-
   <div class="hv-panel" data-panel="vocab" hidden>
   <section class="hv-card" id="vc">
     <div class="hv-head">
-      <h3><b>📖</b>Học từ vựng</h3>
+      <h3>Từ vựng</h3>
       <button class="ed-btn" id="vc-reset-all" type="button" title="Xóa toàn bộ tiến độ (không xóa từ)">Làm lại tiến độ</button>
     </div>
 
@@ -472,6 +472,7 @@ body.trial .hv-menu [data-tab=bank]{position:relative}body.trial .hv-menu [data-
 
     <!-- PLAY -->
     <div data-vsec="play">
+      <div id="vc-decks" class="vc-decks"></div>
       <div class="vc-modes">
         <button type="button" data-m="card" aria-pressed="true">Flashcard</button>
         <button type="button" data-m="quiz" aria-pressed="false">Chọn đúng nghĩa</button>
@@ -512,6 +513,10 @@ body.trial .hv-menu [data-tab=bank]{position:relative}body.trial .hv-menu [data-
         </label>
         <button class="ed-btn" id="vc-sample" type="button">Nạp 5 từ mẫu</button>
       </div>
+      <label class="hv-field">Bộ từ
+        <input id="vc-set" class="ed-in" list="vc-sets" maxlength="40" autocomplete="off" placeholder="Chọn bộ có sẵn hoặc gõ tên bộ mới, ví dụ: Môi trường">
+      </label>
+      <datalist id="vc-sets"></datalist>
       <label class="hv-field">Thêm từ mới (mỗi dòng một từ)
         <textarea id="vc-text" class="ed-in" rows="6" placeholder="Định dạng đầy đủ:  word | phiên âm | nghĩa | ví dụ | loại từ&#10;Định dạng gọn:      word | nghĩa&#10;Ví dụ:              apple | /ˈæp.əl/ | quả táo | I ate an apple. | noun"></textarea>
       </label>
@@ -2523,7 +2528,7 @@ examDB.then(db=>{const r=db.transaction('exams').objectStore('exams').getAll();r
       document.querySelectorAll('.nz-badge').forEach(e=>e.remove());
       $('hm-hello').textContent='Chào '+u.name;
       if(vip)[$('hm-hello'),$('nav-subject-badge').parentElement].forEach(el=>{const t=document.createElement('span');t.className='nz-tag nz-badge';t.textContent=planText();el.append(t);});
-      else{$('opt-shuffle-q').checked=$('opt-shuffle-a').checked=false;const p=document.querySelector('.hv [data-panel=bank]');if(!p.hidden)showTab('study');}
+      else{$('opt-shuffle-q').checked=$('opt-shuffle-a').checked=false;const p=document.querySelector('.hv [data-panel=vocab]');if(!p.hidden)showTab('study');}
     }
     function enter(username,d){
       const user={user:username,name:String(d.name||username),plan:d.plan||'trial',vipExpiredAt:d.vipExpiredAt||null,email:d.email||'',authType:d.authType||'',expires:Date.now()+7*864e5};
@@ -2642,7 +2647,7 @@ examDB.then(db=>{const r=db.transaction('exams').objectStore('exams').getAll();r
     document.addEventListener('click',e=>{
       if(!me().user||isVipUser())return;
       const lb=e.target.closest('label');
-      if(e.target.closest('#btn-share,#btn-retry-wrong,[data-tab=bank],#btn-open-upload,#btn-review-bank,#btn-dl-subject,#btn-save-azota,#btn-parse-upload,#review-export')||lb?.querySelector('#opt-shuffle-q,#opt-shuffle-a')||e.target.matches('#opt-shuffle-q,#opt-shuffle-a')){
+      if(e.target.closest('#btn-share,#btn-retry-wrong,[data-tab=vocab],#btn-open-upload,#btn-review-bank,#btn-dl-subject,#btn-save-azota,#btn-parse-upload,#review-export')||lb?.querySelector('#opt-shuffle-q,#opt-shuffle-a')||e.target.matches('#opt-shuffle-q,#opt-shuffle-a')){
         e.preventDefault();e.stopImmediatePropagation();openVip();}
     },true);
     let saved=null;try{saved=JSON.parse(localStorage.getItem(SESSION))}catch(x){}
@@ -3239,12 +3244,13 @@ html.dark .vc-chip.active{background:var(--cham);color:#fff}
     document.getElementById('vc-learned').textContent = learned;
     document.getElementById('vc-mastered').textContent = mastered;
     document.getElementById('vc-review').textContent = review;
+    renderDecks();
     document.getElementById('vc-prog-fill').style.width = pct + '%';
 
     // KHÔNG dùng "x/y" — dùng % + chữ
     document.getElementById('vc-prog-text').textContent =
       total === 0 ? 'Chưa có từ nào trong kho'
-      : pct === 100 ? 'Tuyệt vời! Bạn đã học hết bộ từ này 🎉'
+      : pct === 100 ? 'Tuyệt vời! Bạn đã học hết bộ từ này'
       : `Đã học ${pct}% tổng số từ`;
   }
 
@@ -3253,9 +3259,26 @@ html.dark .vc-chip.active{background:var(--cham);color:#fff}
     const topics = getTopics();
     const cur = state.topic;
     sel.innerHTML = topics.map(t =>
-      `<option value="${t.id}"${t.id===cur?' selected':''}>${escapeHtml(t.name)} (${t.count} từ)</option>`
+      `<option value="${escapeHtml(t.id)}"${t.id===cur?' selected':''}>${escapeHtml(t.name)} (${t.count} từ)</option>`
     ).join('');
     if(!topics.find(t=>t.id===cur)){ state.topic = 'all'; sel.value='all'; }
+    document.getElementById('vc-sets').innerHTML = topics.filter(t=>t.id!=='all').map(t=>`<option value="${escapeHtml(t.name)}"></option>`).join('');
+    renderDecks();
+  }
+
+  function renderDecks(){
+    const box = document.getElementById('vc-decks');
+    box.innerHTML = getTopics().map(t=>{
+      const done = wordsInTopic(t.id).filter(w=>state.mastered.has(w.id)).length;
+      const pct = t.count ? Math.round(done/t.count*100) : 0;
+      return `<button type="button" data-deck="${escapeHtml(t.id)}" aria-pressed="${t.id===state.topic}">
+        <strong>${escapeHtml(t.name)}</strong><span>${t.count} từ, thuộc ${pct}%</span><i><i style="width:${pct}%"></i></i></button>`;
+    }).join('');
+    box.querySelectorAll('[data-deck]').forEach(b=>b.onclick=()=>{
+      state.topic = b.dataset.deck;
+      document.getElementById('vc-topic').value = state.topic;
+      renderDecks(); startSession();
+    });
   }
 
   // ---------- Session ----------
@@ -3320,7 +3343,7 @@ html.dark .vc-chip.active{background:var(--cham);color:#fff}
       <div class="vc-flash">
         <div class="vc-flash-top">
           <span class="vc-pill ${known?'ok':''}">${known?'Đã thuộc':'Chưa thuộc'}</span>
-          <button type="button" id="vc-speak" aria-label="Đọc từ">🔊</button>
+          <button type="button" id="vc-speak" aria-label="Đọc từ">Nghe</button>
         </div>
         <button type="button" class="vc-face ${f?'back':''}" id="vc-flip">
           <strong>${escapeHtml(text)}</strong>
@@ -3346,7 +3369,7 @@ html.dark .vc-chip.active{background:var(--cham);color:#fff}
   function renderListen(el, word){
     el.innerHTML = `
       <div class="vc-listen">
-        <button type="button" class="ed-btn" id="vc-play">🔊 Nghe lại</button>
+        <button type="button" class="ed-btn" id="vc-play">Nghe lại</button>
         <input id="vc-heard" class="ed-in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Gõ từ bạn nghe được rồi nhấn Enter">
         <p id="vc-heard-res" aria-live="polite"></p>
       </div>`;
@@ -3473,7 +3496,6 @@ html.dark .vc-chip.active{background:var(--cham);color:#fff}
 
     stage.innerHTML = `
       <div class="vc-complete">
-        <div class="vc-complete-emoji">🎉</div>
         <h3>Hoàn thành phiên học!</h3>
         <div class="vc-complete-stats">
           <div><span>Đúng</span><b>${correct} câu</b></div>
@@ -3491,7 +3513,7 @@ html.dark .vc-chip.active{background:var(--cham);color:#fff}
 
     const chips = document.getElementById('vc-chips');
     chips.innerHTML = getTopics().map(t =>
-      `<button type="button" class="vc-chip${t.id===state.topic?' active':''}" data-topic="${t.id}">${escapeHtml(t.name)} <span>${t.count}</span></button>`
+      `<button type="button" class="vc-chip${t.id===state.topic?' active':''}" data-topic="${escapeHtml(t.id)}">${escapeHtml(t.name)} <span>${t.count}</span></button>`
     ).join('');
     chips.querySelectorAll('.vc-chip').forEach(c=>{
       c.onclick = () => {
@@ -3552,12 +3574,15 @@ html.dark .vc-chip.active{background:var(--cham);color:#fff}
   }
 
   function addFromText(text){
+    let set = document.getElementById('vc-set').value.trim();
+    if(!set || ['all','tất cả','mặc định'].includes(set.toLowerCase())) set = 'default';
+    set = getTopics().find(t=>t.name.toLowerCase()===set.toLowerCase() && t.id!=='all')?.id || set;
     const lines = text.split('\n').map(l=>l.trim()).filter(Boolean).filter(l=>!l.startsWith('#'));
     let added = 0, skipped = 0;
     lines.forEach(l=>{
       const p = parseLine(l);
       if(p && p.word && p.meaning){
-        state.words.push({...p, id: uid(), topic: state.topic==='all'?'default':state.topic});
+        state.words.push({...p, id: uid(), topic: set});
         added++;
       } else skipped++;
     });
@@ -3717,7 +3742,7 @@ html.dark .vc-chip.active{background:var(--cham);color:#fff}
   aside #nz-nav{position:static;padding:12px 0 0;margin-top:12px;gap:8px;justify-content:space-between;background:transparent;border-width:1px 0 0}
   .nz-focus{padding-bottom:0}
 }
-#vc .vc-stats,#vc .vc-prog-wrap{display:none}
+#vc .vc-prog-wrap{display:none}
 .vc-modes,.vc-pager{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:14px}
 .vc-modes button,.vc-pager button{border:1px solid #94a3b8;border-radius:10px;padding:8px 14px;min-width:42px;font-weight:700;font-size:14px}
 .vc-modes [aria-pressed=true],.vc-pager [aria-current]{background:#1d4e79;border-color:#1d4e79;color:#fff}
@@ -3736,6 +3761,35 @@ html.dark .vc-chip.active{background:var(--cham);color:#fff}
 #vc-mark-learned{color:#16a34a;background:rgba(34,197,94,.12)}
 .vc-listen{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;max-width:440px}
 .vc-listen input{width:100%}
+</style>
+<style>
+/* Từ vựng: giao diện mới */
+#vc{--v-bg:#fff;--v-line:#e3e5ee;--v-ink:#1d2033;--v-mu:#62677f;--v-ac:#35358f;--v-on:#fff;color:var(--v-ink)}
+html.dark #vc{--v-bg:#232242;--v-line:#3b3963;--v-ink:#eceefa;--v-mu:#a3a8c3;--v-ac:#b4b2ff;--v-on:#17162b}
+#vc .vc-stats{display:grid;gap:0;border:1px solid var(--v-line);border-radius:12px;margin-bottom:20px}
+#vc .vc-stat{background:none!important;border:0;text-align:left;padding:12px 16px}
+#vc .vc-stat small{text-transform:none;letter-spacing:0;font-size:13px;color:var(--v-mu)}
+#vc .vc-stat b{font-size:26px;color:var(--v-ink)!important}
+#vc .vc-tabs{gap:24px;border-bottom:1px solid var(--v-line)}
+#vc .vc-tabs button{flex:none;color:var(--v-mu);border-radius:0;padding:10px 2px;border-bottom:2px solid transparent;margin-bottom:-1px}
+#vc .vc-tabs button[aria-selected=true]{background:none;color:var(--v-ink);border-bottom-color:var(--v-ac)}
+.vc-decks{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-bottom:20px;max-height:232px;overflow:auto;padding:2px}
+.vc-decks button{display:flex;flex-direction:column;gap:6px;text-align:left;padding:14px;border:1px solid var(--v-line);border-radius:12px;background:var(--v-bg)}
+.vc-decks button[aria-pressed=true]{border-color:var(--v-ac);box-shadow:0 0 0 1px var(--v-ac)}
+.vc-decks span{font-size:12px;color:var(--v-mu)}
+.vc-decks i{display:block;height:4px;border-radius:9px;background:var(--v-line);overflow:hidden}
+.vc-decks i i{background:#1f9d63;height:100%}
+#vc .vc-ctl{display:none}
+#vc .vc-modes button,#vc .vc-pager button{border-color:var(--v-line)}
+#vc .vc-modes [aria-pressed=true],#vc .vc-pager [aria-current]{background:var(--v-ac);border-color:var(--v-ac);color:var(--v-on)}
+#vc .vc-flash{max-width:600px;border-color:var(--v-line);border-radius:18px;background:var(--v-bg)}
+#vc .vc-face{min-height:300px;background:none;border-block:1px solid var(--v-line);border-radius:0;width:100%;margin:0}
+#vc .vc-face.back{background:rgba(31,157,99,.08)}
+#vc .vc-face strong{font-size:clamp(30px,6vw,46px);letter-spacing:-.02em}
+#vc .vc-face span,#vc .vc-face small{color:var(--v-mu)}
+#vc .vc-flash-bot{border:0}
+#vc .hv-field{margin-bottom:12px}#vc #vc-set{width:100%}
+#vc :focus-visible{outline:2px solid var(--v-ac);outline-offset:2px}
 </style>
 </body>
 </html>
