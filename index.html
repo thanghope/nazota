@@ -550,7 +550,7 @@ body.trial .hv-menu [data-tab=vocab]{position:relative}body.trial .hv-menu [data
       <p id="period-info" class="text-sm text-slate-500" style="margin-top:10px;white-space:pre-line"></p>
     </section>
     <section class="hv-card" id="scope-section">
-      <div class="hv-head"><h3><b>2</b>Phạm vi ôn tập</h3></div>
+      <div class="hv-head"><h3><b>2</b>Phạm vi ôn tập</h3><span class="text-sm text-slate-500">Chọn được nhiều bài, bấm lần nữa để bỏ</span></div>
       <div id="scope-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
     </section>
     <section class="hv-card">
@@ -1055,7 +1055,7 @@ body.trial .hv-menu [data-tab=vocab]{position:relative}body.trial .hv-menu [data
         </button>`;
       lessons.forEach(ls => {
         const count = sub.questions.filter(q => baseLesson(q.lesson) === ls).length;
-        const active = state.selectedScope === ls;
+        const active = state.selectedScope.split('\n').includes(ls);
         html += `
           <button data-scope="${escapeHtml(ls)}" class="scope-card p-3 rounded-xl border-2 text-left ${active ? 'border-blue-500 bg-blue-50/50' : 'border-slate-200 bg-white'}">
             <div class="text-xs sm:text-sm font-bold ${active ? 'text-blue-700' : 'text-slate-800'} truncate">${escapeHtml(shortLessonTitle(ls))}</div>
@@ -1065,19 +1065,22 @@ body.trial .hv-menu [data-tab=vocab]{position:relative}body.trial .hv-menu [data
       scopeEl.innerHTML = html;
       scopeEl.querySelectorAll('[data-scope]').forEach(b => {
         b.addEventListener('click', () => {
-          state.selectedScope = b.getAttribute('data-scope');
+          const v = b.getAttribute('data-scope');
+          let picked = state.selectedScope === 'ALL' ? [] : state.selectedScope.split('\n');
+          picked = picked.includes(v) ? picked.filter(x => x !== v) : [...picked, v];
+          state.selectedScope = v === 'ALL' || !picked.length ? 'ALL' : getLessons(state.selectedSubject).filter(x => picked.includes(x)).join('\n');
           renderSetup();
         });
       });
 
-      const selectedCount = sub.questions.filter(q => readyQuestion(q) && (state.selectedScope === 'ALL' || baseLesson(q.lesson) === state.selectedScope)).length;
+      const selectedCount = sub.questions.filter(q => readyQuestion(q) && inScope(q)).length;
       document.getElementById('selected-count-pill').textContent = sub.azotaUrl ? 'Đề Azota (Nhúng)' : `${selectedCount} câu có đáp án`;
 
       document.getElementById('sum-subject').textContent = sub.title;
-      document.getElementById('sum-scope').textContent = state.selectedScope === 'ALL' ? 'Tất cả các bài' : state.selectedScope;
+      document.getElementById('sum-scope').textContent = state.selectedScope === 'ALL' ? 'Tất cả các bài' : scopeName();
 
       document.getElementById('bank-what').textContent = sub.title;
-      document.getElementById('share-what').textContent = sub.title + ' (' + (state.selectedScope === 'ALL' ? 'tất cả các bài' : state.selectedScope) + ')';
+      document.getElementById('share-what').textContent = sub.title + ' (' + (state.selectedScope === 'ALL' ? 'tất cả các bài' : scopeName()) + ')';
       renderPlan(sub);
 
       renderStats(sub);
@@ -1138,10 +1141,17 @@ body.trial .hv-menu [data-tab=vocab]{position:relative}body.trial .hv-menu [data
       try { return JSON.parse(localStorage.getItem('nz_seen') || '{}'); } catch (e) { return {}; }
     }
 
+    function inScope(q) {
+      return state.selectedScope === 'ALL' || state.selectedScope.split('\n').includes(baseLesson(q.lesson));
+    }
+    function scopeName() {
+      return state.selectedScope.split('\n').map(shortLessonTitle).join(' + ');
+    }
+
     function periodPool(sub) {
       const ready = sub.questions.filter(readyQuestion);
       if (state.period === '15p') {
-        return { pool: ready.filter(q => state.selectedScope === 'ALL' || baseLesson(q.lesson) === state.selectedScope), missing: [] };
+        return { pool: ready.filter(q => inScope(q)), missing: [] };
       }
       const plan = sub.grade === '12' ? EXAM_PLAN[sub.subject] : null;
       if (!plan || !ready.some(q => lessonNo(q) !== null)) return { pool: ready, missing: [], unfiltered: true };
@@ -1182,7 +1192,7 @@ body.trial .hv-menu [data-tab=vocab]{position:relative}body.trial .hv-menu [data
       mcq.push(...draw(all.filter(q => !mcq.includes(q)), n - mcq.length));
       mcq.sort((a, b) => (levelOf(a) ?? 1) - (levelOf(b) ?? 1));
       const name = PERIODS.find(p => p[0] === state.period)[1];
-      const label = state.period === '15p' && state.selectedScope !== 'ALL' ? name + ' · ' + shortLessonTitle(state.selectedScope) : name;
+      const label = state.period === '15p' && state.selectedScope !== 'ALL' ? name + ' · ' + scopeName() : name;
       return { list: [...mcq, ...tf, ...short], info, bp, label };
     }
 
@@ -1278,7 +1288,7 @@ body.trial .hv-menu [data-tab=vocab]{position:relative}body.trial .hv-menu [data
       }
       let baseList = customSubset
         ? customSubset
-        : (state.selectedScope === 'ALL' ? sub.questions : sub.questions.filter(q => baseLesson(q.lesson) === state.selectedScope));
+        : (sub.questions.filter(q => inScope(q)));
       state.paper = null;
       if (state.period && !customSubset) {
         const paper = buildPaper(sub);
@@ -1608,7 +1618,7 @@ body.trial .hv-menu [data-tab=vocab]{position:relative}body.trial .hv-menu [data
       saveHistory({
         subject: EXAM_DATA[state.selectedSubject].title,
         name: state.studentName || 'Thí sinh ẩn danh',
-        scope: state.paper ? state.paper.label : state.selectedScope === 'ALL' ? 'Tất cả' : shortLessonTitle(state.selectedScope),
+        scope: state.paper ? state.paper.label : state.selectedScope === 'ALL' ? 'Tất cả' : scopeName(),
         score: score.toFixed(1),
         correct,
         total: state.questions.length,
@@ -2425,7 +2435,7 @@ if(!txt.trim()) {status.textContent='Hãy chọn tệp hoặc dán nội dung đ
     $('join-form').addEventListener('submit',e=>{e.preventDefault();joinExam($('join-code').value);});
     $('btn-share').addEventListener('click',async()=>{
       const sub=EXAM_DATA[state.selectedSubject], btn=$('btn-share'), msg=$('share-msg');
-      const questions=sub.questions.filter(q=>readyQuestion(q)&&(state.selectedScope==='ALL'||baseLesson(q.lesson)===state.selectedScope));
+      const questions=sub.questions.filter(q=>readyQuestion(q)&&inScope(q));
       if(!questions.length){msg.textContent='Phạm vi này chưa có câu nào có đáp án.';return;}
       const title=sub.title+' ('+questions.length+' câu)';
       btn.disabled=true;msg.textContent='Đang tạo mã…';
