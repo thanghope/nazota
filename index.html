@@ -528,7 +528,7 @@ body.trial .hv-menu [data-tab=vocab]{position:relative}body.trial .hv-menu [data
   </section>
 </div>
 <div class="hv-panel" data-panel="bank" hidden>
-    <section class="hv-card"><h3>Thêm đề mới</h3><p>Nhận file .docx hoặc .txt.</p><button id="btn-open-upload" class="ed-btn">Tải đề lên</button></section>
+    <section class="hv-card"><h3>Thêm đề mới</h3><p>Nhận file .pdf, .docx hoặc .txt.</p><button id="btn-open-upload" class="ed-btn">Tải đề lên</button></section>
     <section class="hv-card"><h3>Kiểm tra đáp án</h3><p>Đề đang chọn: <b id="bank-what"></b></p><button id="btn-review-bank" class="ed-btn">Mở bản rà soát</button></section>
   </div>
   <div class="smart" data-panel="study">
@@ -754,11 +754,11 @@ body.trial .hv-menu [data-tab=vocab]{position:relative}body.trial .hv-menu [data
   <div class="grid md:grid-cols-3 gap-5 items-start">
     <section class="md:col-span-2 bg-white border border-slate-200 rounded-2xl p-5 space-y-4">
       <label id="drop" class="block border-2 border-dashed border-blue-300 bg-blue-50 rounded-2xl py-12 px-4 text-center cursor-pointer">
-        <input id="upload-file-input" type="file" accept=".docx,.txt,.md" class="sr-only">
+        <input id="upload-file-input" type="file" accept=".pdf,.docx,.txt,.md" class="sr-only">
         <img data-cat="wink" alt="" class="w-24 h-24 object-cover rounded-xl mx-auto mb-4">
         <b class="block text-xl">Kéo thả tệp vào đây</b><span class="block text-slate-500 mb-4">hoặc chọn tệp từ thiết bị để bắt đầu</span>
         <span class="inline-block bg-blue-600 text-white font-bold rounded-xl px-6 py-3">Chọn tệp đề</span>
-        <span class="block text-xs text-slate-500 mt-3">Định dạng: DOCX, TXT, MD</span>
+        <span class="block text-xs text-slate-500 mt-3">Định dạng: PDF, DOCX, TXT, MD</span>
       </label>
       <details><summary class="cursor-pointer text-sm font-semibold text-blue-700 text-center">Đã có nội dung? Dán văn bản</summary>
         <textarea id="upload-text-input" rows="8" class="mt-3 w-full border border-slate-300 rounded-xl p-3 text-sm" placeholder="Câu 1. Thủ đô Việt Nam là?&#10;A. Huế&#10;*B. Hà Nội"></textarea></details>
@@ -798,7 +798,7 @@ body.trial .hv-menu [data-tab=vocab]{position:relative}body.trial .hv-menu [data
       <div class="step"><b>1</b><div><strong>Soạn đề</strong><p class="text-slate-500">Mỗi câu bắt đầu bằng “Câu 1.”, mỗi phương án A. B. C. D. nằm một dòng.</p></div></div>
       <div class="step"><b>2</b><div><strong>Đánh dấu đáp án đúng</strong><p class="text-slate-500">Chọn một cách, hoặc dùng cả ba:</p>
         <div class="ex">*B. Dấu sao ở đầu<br><u>B.</u> Gạch chân<br><span class="red">B. Tô chữ đỏ</span><br><span class="red">*<u>B. Cả ba cách</u></span></div>
-        <p class="text-slate-500 mt-2">Gạch chân và tô đỏ chỉ đọc được từ tệp DOCX. Tệp TXT, MD hoặc văn bản dán dùng dấu *.</p></div></div>
+        <p class="text-slate-500 mt-2">Gạch chân và tô đỏ chỉ đọc được từ tệp DOCX, PDF. Tệp TXT, MD hoặc văn bản dán dùng dấu *.</p></div></div>
       <div class="step"><b>3</b><div><strong>Kiểm tra và lưu</strong><p class="text-slate-500">Xem lại đáp án, chọn cho câu còn thiếu rồi bấm “Lưu và dùng”.</p></div></div>
     </aside>
   </div>
@@ -2009,6 +2009,84 @@ function mathTypeText(file) {
   catch(e) { return ''; }
 }
 
+// Đọc PDF có lớp chữ; nhận đáp án đánh dấu bằng tô đỏ hoặc gạch chân.
+let pdfLib=null;
+function loadPdfJs() {
+  const base='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+  return pdfLib ||= new Promise((ok,no)=>{
+    const s=document.createElement('script');
+    s.src=base+'pdf.min.js';
+    s.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc=base+'pdf.worker.min.js';ok(pdfjsLib);};
+    s.onerror=()=>{pdfLib=null;s.remove();no(new Error('Không tải được thư viện đọc PDF. Kiểm tra mạng rồi thử lại.'));};
+    document.head.appendChild(s);
+  });
+}
+async function readPdfParagraphs(file) {
+  const lib=await loadPdfJs();
+  const task=lib.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false});
+  const out=[];
+  try {
+    const pdf=await task.promise;
+    for(let n=1;n<=pdf.numPages;n++) {
+      const page=await pdf.getPage(n), view=page.getViewport({scale:2});
+      const canvas=document.createElement('canvas');
+      canvas.width=Math.ceil(view.width); canvas.height=Math.ceil(view.height);
+      const ctx=canvas.getContext('2d',{willReadFrequently:true});
+      await page.render({canvasContext:ctx,viewport:view,intent:'print'}).promise;
+      const marked=(x,y,w,size)=>{
+        x=Math.max(0,Math.round(x)); w=Math.round(w);
+        const top=Math.max(0,Math.round(y-size*.8)), base=Math.round(y-top), h=base+Math.ceil(size*.35);
+        if(w<2||h<2) return false;
+        const d=ctx.getImageData(x,top,w,h).data;
+        let ink=0, red=0, underline=false;
+        for(let row=0;row<h;row++) {
+          let line=0;
+          for(let col=0;col<w;col++) {
+            const i=(row*w+col)*4, r=d[i], g=d[i+1], b=d[i+2];
+            if(!d[i+3]||r+g+b>600) continue;
+            line++;
+            if(row<=base){ink++; if(r>150&&g<100&&b<100) red++;}
+          }
+          if(row>base+1&&line>w*.92) underline=true;
+        }
+        return underline||(ink>0&&red>ink*.5);
+      };
+      const lines=[];
+      for(const it of (await page.getTextContent()).items) {
+        if(!it.str||!it.str.trim()) continue;
+        const [x,y]=view.convertToViewportPoint(it.transform[4],it.transform[5]);
+        const size=Math.hypot(it.transform[2],it.transform[3])*view.scale, w=it.width*view.scale;
+        let line=lines.find(l=>Math.abs(l.y-y)<Math.max(l.size,size)*.45);
+        if(!line) lines.push(line={y,size,items:[]});
+        line.items.push({x,y,w,size,str:it.str});
+      }
+      lines.sort((a,b)=>a.y-b.y);
+      for(const line of lines) {
+        line.items.sort((a,b)=>a.x-b.x);
+        const runs=[]; let end=null;
+        for(const it of line.items) {
+          if(end!==null&&it.x-end>it.size*.2) runs.push({t:' ',mark:false});
+          end=it.x+it.w;
+          // Tách riêng nhãn A. B. C. D. để bắt được trường hợp chỉ gạch chân nhãn
+          ctx.font=it.size+'px serif';
+          const full=ctx.measureText(it.str).width||1;
+          let at=0;
+          for(const t of it.str.split(/((?<![^\s*])[A-Da-d][.)])/)) {
+            if(!t) continue;
+            const x=it.x+ctx.measureText(it.str.slice(0,at)).width/full*it.w;
+            const w=ctx.measureText(t).width/full*it.w;
+            runs.push({t,mark:!!t.trim()&&marked(x,it.y,w,it.size)});
+            at+=t.length;
+          }
+        }
+        out.push({runs});
+      }
+    }
+  } finally { await task.destroy(); }
+  if(!out.length) throw new Error('PDF này là ảnh quét, không có chữ để đọc. Hãy bật “AI giải đề thông minh” rồi chọn lại tệp.');
+  return out;
+}
+
 // Read ordinary Word ZIP packages using the browser's built-in decompressor.
 async function readWordParagraphs(file) {
   const bytes=new Uint8Array(await file.arrayBuffer()), view=new DataView(bytes.buffer);
@@ -2104,7 +2182,7 @@ let reviewContext=null;
 
 function openAnswerReview(questions, context) {
   reviewContext={questions:cloneExamData(questions),...context};
-  document.getElementById('review-name').value=context.kind==='bank'?EXAM_DATA[context.subject].title:String(context.name).replace(/\.(docx|txt|md)$/i,'');
+  document.getElementById('review-name').value=context.kind==='bank'?EXAM_DATA[context.subject].title:String(context.name).replace(/\.(pdf|docx|txt|md)$/i,'');
   renderAnswerReview();
   const isUploaded = context.kind === 'bank' && EXAM_DATA[context.subject]?.uploaded;
   pick.hidden = context.kind === 'bank' && !isUploaded;
@@ -2241,7 +2319,7 @@ document.getElementById('review-save').addEventListener('click',()=>{
     }
   }else {
     const k=document.getElementById('review-subject').value, id='up_'+Date.now();
-const label=name||String(ctx.name).replace(/\.(docx|txt|md)$/i,'');
+const label=name||String(ctx.name).replace(/\.(pdf|docx|txt|md)$/i,'');
 EXAM_DATA[id]={id,subject:k,grade:document.getElementById('review-grade').value,uploaded:true,title:label,heading:label,file:String(ctx.name),desc:'Đề tự tải lên.',defaultMinutes:45,questions:ctx.questions};
 saveExam(EXAM_DATA[id]);
 shownExam=null;
@@ -2337,8 +2415,9 @@ status.textContent='Đang đọc '+file.name+'…'; uploadedParagraphs=null;
   try {
     let ps;
     if(/\.docx$/i.test(file.name)) ps=await readWordParagraphs(file);
+    else if(/\.pdf$/i.test(file.name)) ps=await readPdfParagraphs(file);
     else if(/\.(txt|md)$/i.test(file.name)) ps=(await file.text()).split(/\r?\n/).map(t=>({runs:[{t,mark:false}]}));
-    else throw new Error('Chỉ hỗ trợ .docx, .txt và .md.');
+    else throw new Error('Chỉ hỗ trợ .pdf, .docx, .txt và .md.');
     uploadedParagraphs=ps; uploadedName=file.name;
     uploadedText=ps.map(p=>(p.runs||[]).map(r=>r.t).join('')).join('\n');
     box.value=uploadedText;
@@ -2695,7 +2774,7 @@ keyBox.addEventListener('change',()=>{try{localStorage.setItem(KEY,keyBox.value.
 el('ai-forget').addEventListener('click',()=>{keyBox.value='';try{localStorage.removeItem(KEY);}catch(e){}});
 function toggle(){
   el('ai-panel').classList.toggle('hidden',!on.checked);
-  fileBox.accept=on.checked?'.docx,.txt,.md,.pdf,.png,.jpg,.jpeg,.webp':'.docx,.txt,.md';
+  fileBox.accept=on.checked?'.docx,.txt,.md,.pdf,.png,.jpg,.jpeg,.webp':'.pdf,.docx,.txt,.md';
   if(!on.checked){picked=null;session++;say('');}
 }
 on.addEventListener('change',toggle);
