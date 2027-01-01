@@ -1187,6 +1187,9 @@ html.dark #home-view .hv-menu{border-color:var(--line)}
 
     function renderPlan(sub) {
       const grid = document.getElementById('period-grid');
+      const essayOnly = sub.questions.length > 0 && sub.questions.every(q => q.type === 'essay');
+      if (essayOnly) state.period = '';
+      grid.style.display = essayOnly ? 'none' : '';
       grid.innerHTML = PERIODS.map(([k, name]) => `<button type="button" data-period="${k}" class="p-3 rounded-xl border-2 text-left text-xs sm:text-sm font-bold ${state.period === k ? 'border-blue-500 bg-blue-50/50 text-blue-700' : 'border-slate-200 bg-white text-slate-800'}">${name}</button>`).join('');
       grid.querySelectorAll('[data-period]').forEach(b => b.onclick = () => {
         state.period = b.dataset.period;
@@ -1288,7 +1291,7 @@ html.dark #home-view .hv-menu{border-color:var(--line)}
 
       state.questions = customSubset ? customSubset : prepareQuestions(baseList.filter(readyQuestion));
       if (!state.questions.length) { alert("Chưa có câu nào có đáp án. Hãy kiểm tra đáp án trước."); return; }
-      state.answers = {};
+      state.answers = {}; state.self = {}; state.shown = {};
       state.flags = {};
       state.submitted = false;
       state.elapsedSeconds = 0;
@@ -1334,6 +1337,7 @@ html.dark #home-view .hv-menu{border-color:var(--line)}
     function isAnswered(idx) {
       const q = state.questions[idx];
       const a = state.answers[idx];
+      if (q.type === 'essay') return !!String(a ?? '').trim();
       if (q.type === 'mcq') return !!a;
       if (q.type === 'tf') return a && Object.keys(a).length === q.items.length;
       if (q.type === 'short') return a !== undefined && String(a).trim() !== '';
@@ -1350,6 +1354,7 @@ html.dark #home-view .hv-menu{border-color:var(--line)}
     function isCorrect(idx) {
       const q = state.questions[idx];
       const a = state.answers[idx];
+      if (q.type === 'essay') return (state.self[idx] || 0) >= q.points;
       if (!isAnswered(idx)) return false;
       if (q.type === 'mcq') return a === q.ans;
       if (q.type === 'tf') return q.items.every(it => a[it.label] === it.ans);
@@ -1363,7 +1368,7 @@ html.dark #home-view .hv-menu{border-color:var(--line)}
       state.questions.forEach((q, idx) => {
         if (only !== undefined && idx !== only) return;
         const flagged = !!state.flags[idx];
-        const showAns = state.submitted || (state.mode === 'practice' && isAnswered(idx));
+        const showAns = state.submitted || (state.mode === 'practice' && (q.type === 'essay' ? !!state.shown[idx] : isAnswered(idx)));
 
         let bodyHtml = '';
         if (q.type === 'mcq') {
@@ -1411,6 +1416,12 @@ html.dark #home-view .hv-menu{border-color:var(--line)}
               </div>`;
           });
           bodyHtml += `</div>`;
+        } else if (q.type === 'essay') {
+          bodyHtml = `
+            <textarea data-essay="${idx}" rows="8" spellcheck="false" aria-label="Bài làm câu ${idx + 1}" placeholder="Viết bài làm của em ở đây" class="w-full mt-3 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" ${state.submitted ? 'readonly' : ''}>${escapeHtml(state.answers[idx] ?? '')}</textarea>
+            ${state.mode === 'practice' && !showAns ? `<button type="button" data-show="${idx}" class="mt-2 text-sm font-semibold text-blue-700">Xem đáp án gợi ý</button>` : ''}
+            ${showAns ? `<div class="mt-3 p-3 rounded-xl bg-green-50 border border-green-200 text-sm text-slate-800 whitespace-pre-wrap break-words"><b>Đáp án gợi ý</b>\n${escapeHtml(q.ans)}</div>` : ''}
+            ${state.submitted ? `<label class="block mt-3 text-sm font-semibold">Điểm tự chấm (tối đa ${q.points}) <input data-self="${idx}" type="number" min="0" max="${q.points}" step="0.25" value="${state.self[idx] ?? ''}" class="w-24 ml-2 px-2 py-1 rounded-lg border border-slate-300"></label>` : ''}`;
         } else if (q.type === 'short') {
           const val = state.answers[idx] ?? '';
           bodyHtml = `
@@ -1490,6 +1501,21 @@ html.dark #home-view .hv-menu{border-color:var(--line)}
           renderQuestions(idx);
           renderSheet();
         });
+      });
+      root.querySelectorAll('[data-essay]').forEach(t => t.oninput = () => { state.answers[t.dataset.essay] = t.value; renderSheet(); });
+      root.querySelectorAll('[data-show]').forEach(b => b.onclick = () => { state.shown[b.dataset.show] = true; renderQuestions(Number(b.dataset.show)); });
+      root.querySelectorAll('[data-self]').forEach(inp => inp.onchange = () => {
+        const i = Number(inp.dataset.self), max = state.questions[i].points;
+        state.self[i] = Math.min(max, Math.max(0, Number(inp.value) || 0));
+        inp.value = state.self[i];
+        const score = essayScore().toFixed(1);
+        document.getElementById('res-score').textContent = score;
+        if (state.lastEntry) {
+          Object.assign(state.lastEntry, { score, correct: state.questions.filter((q, j) => isCorrect(j)).length });
+          try { localStorage.setItem('azota12_history', JSON.stringify(state.history)); } catch (e) {}
+          renderSetup();
+        }
+        essayBanner(); renderSheet();
       });
       root.querySelectorAll('[data-shortidx]').forEach(inp => {
         inp.addEventListener('input', () => {
@@ -1594,6 +1620,22 @@ html.dark #home-view .hv-menu{border-color:var(--line)}
       document.getElementById('modal-overlay').classList.remove('hidden');
     }
 
+    const hasEssay = () => state.questions.some(q => q.type === 'essay');
+    function essayScore() {
+      let got = 0, max = 0;
+      state.questions.forEach((q, i) => {
+        const w = q.type === 'essay' ? q.points : 0.25;
+        max += w;
+        got += q.type === 'essay' ? (state.self[i] || 0) : isCorrect(i) ? w : 0;
+      });
+      return max ? got / max * 10 : 0;
+    }
+    function essayBanner() {
+      const graded = state.questions.filter((q, i) => state.self[i] !== undefined).length;
+      const total = state.questions.filter(q => q.type === 'essay').length;
+      document.getElementById('res-correct').textContent = `Đã tự chấm: ${graded}/${total} câu`;
+      document.getElementById('res-wrong').textContent = graded < total ? 'Nhập điểm dưới mỗi câu' : 'Đã chấm xong';
+    }
     function submitExam() {
       if (state.submitted) return;
       state.submitted = true;
@@ -1623,11 +1665,12 @@ html.dark #home-view .hv-menu{border-color:var(--line)}
         });
         score = max ? Math.round(got / max * 1000) / 100 : 0;
       }
+      if (hasEssay()) score = essayScore();
       const seen = loadSeen();
       state.questions.forEach((q, i) => { if (isAnswered(i)) seen[questionKey(q)] = isCorrect(i) ? 1 : 0; });
       try { localStorage.setItem('nz_seen', JSON.stringify(seen)); } catch (e) {}
 
-      saveHistory({
+      saveHistory(state.lastEntry = {
         subject: EXAM_DATA[state.selectedSubject].title,
         name: state.studentName || 'Thí sinh ẩn danh',
         scope: state.paper ? state.paper.label : state.selectedScope === 'ALL' ? 'Tất cả' : scopeName(),
@@ -1645,6 +1688,7 @@ html.dark #home-view .hv-menu{border-color:var(--line)}
       document.getElementById('res-wrong').textContent = `Sai: ${wrong}`;
       document.getElementById('res-blank').textContent = `Chưa làm: ${blank}`;
       document.getElementById('res-time').textContent = `Thời gian: ${formatTime(state.elapsedSeconds)}`;
+      if (hasEssay()) essayBanner();
       document.getElementById('result-banner').classList.remove('hidden');
       document.getElementById('btn-retry-wrong').classList.toggle('hidden', wrong + blank === 0);
 
@@ -2174,6 +2218,7 @@ const u=pr && all(pr,'u')[0], hi=pr && all(pr,'highlight')[0], col=pr && all(pr,
 }
 
 function readyQuestion(q) {
+  if(q.type==='essay') return !!String(q.ans||'').trim();
   if(q.type==='tf') return q.items?.length>=2 && q.items.every(i=>typeof i.ans==='boolean');
   if(q.type==='mcq') return !!q.ans && Object.hasOwn(q.opts||{},q.ans);
   return q.type==='short' && q.ans!==null && q.ans!==undefined && String(q.ans).trim()!=='';
@@ -2209,10 +2254,10 @@ function renderAnswerReview() {
     else if(q.type==='tf') body=q.items.map((it,j)=>'<div class="flex items-center gap-2 mt-2"><b class="text-blue-700">'+escapeHtml(it.label)+')</b><input class="ed-in"'+at+' data-f="item" data-j="'+j+'" value="'+escapeHtml(it.text)+'"><select class="ed-in" style="width:110px"'+at+' data-f="tf" data-j="'+j+'"><option value="">Chưa có</option><option value="true" '+(it.ans===true?'selected':'')+'>Đúng</option><option value="false" '+(it.ans===false?'selected':'')+'>Sai</option></select>'+x(i,j,'delitem')+'</div>').join('');
     else body='<label class="block mt-3 text-sm font-semibold">Đáp án<input class="ed-in mt-1"'+at+' data-f="ans" value="'+escapeHtml(q.ans??'')+'"></label>';
     return '<article id="ed-'+i+'" class="ed-card"><div class="flex justify-between items-center mb-3"><h3 class="font-bold text-lg">Câu '+(i+1)+'</h3><button class="text-sm text-red-600" data-act="delq"'+at+'>Xóa câu</button></div>'+
-      '<label class="block text-sm font-semibold">Loại câu hỏi<select class="ed-in mt-1"'+at+' data-f="type">'+[['mcq','Trắc nghiệm'],['tf','Đúng / Sai'],['short','Trả lời ngắn']].map(([v,t])=>'<option value="'+v+'" '+(q.type===v?'selected':'')+'>'+t+'</option>').join('')+'</select></label>'+
+      '<label class="block text-sm font-semibold">Loại câu hỏi<select class="ed-in mt-1"'+at+' data-f="type">'+[['mcq','Trắc nghiệm'],['tf','Đúng / Sai'],['short','Trả lời ngắn'],['essay','Tự luận']].map(([v,t])=>'<option value="'+v+'" '+(q.type===v?'selected':'')+'>'+t+'</option>').join('')+'</select></label>'+
       '<label class="block text-sm font-semibold mt-3">Nội dung câu hỏi<textarea rows="3" class="ed-in mt-1"'+at+' data-f="q">'+escapeHtml(q.q)+'</textarea></label>'+
       (q.images||[]).map(src=>'<img class="max-w-full max-h-64 my-2" src="'+escapeHtml(src)+'" alt="Hình của câu hỏi">').join('')+body+
-      (q.type!=='short'?'<button class="mt-3 text-sm font-semibold text-blue-700" data-act="add"'+at+'>+ Thêm phương án</button>':'')+'</article>';
+      (q.type!=='short'&&q.type!=='essay'?'<button class="mt-3 text-sm font-semibold text-blue-700" data-act="add"'+at+'>+ Thêm phương án</button>':'')+'</article>';
   }).join('');
   updateReviewCount();
 }

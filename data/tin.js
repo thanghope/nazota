@@ -1284,3 +1284,78 @@
   }
  ]
 };
+
+(window.EXTRA_EXAMS=window.EXTRA_EXAMS||[]).push(...[
+ {
+  "id": "tin_tl1",
+  "subject": "tin",
+  "grade": "12",
+  "title": "Tự luận HTML (đề 45 phút)",
+  "file": "Đề tự luận",
+  "heading": "Tự luận HTML (đề 45 phút)",
+  "desc": "4 câu tự luận, 10 điểm. Nộp bài rồi tự chấm theo đáp án gợi ý.",
+  "defaultMinutes": 45,
+  "questions": [
+   {
+    "lesson": "ÔN TẬP HTML",
+    "type": "essay",
+    "num": 1,
+    "points": 2,
+    "q": "Kiến thức cơ bản về thẻ và thuộc tính\na) Thuộc tính thẻ HTML dùng để làm gì và thường được đặt ở vị trí nào? Nêu cú pháp dùng thuộc tính style để thiết lập đồng thời nhiều kiểu chữ (ví dụ: màu chữ và cỡ chữ).\nb) Phân biệt hai thẻ <div> và <span> trong việc bố cục văn bản.",
+    "ans": "a) (1,0đ) Thuộc tính thẻ bổ sung thông tin, làm rõ cách xử lí cho thẻ và thường đặt trong thẻ mở. Trong style, các cặp thuộc tính - giá trị cách nhau bằng dấu chấm phẩy, ví dụ: style=\"color: red; font-size: 18px;\".\nb) (1,0đ) <div> tạo một khối xuống dòng (chiếm toàn bộ chiều ngang); <span> tạo khối nhỏ nội dòng (không xuống dòng, dùng định dạng một phần văn bản trong đoạn)."
+   },
+   {
+    "lesson": "BÀI 11",
+    "type": "essay",
+    "num": 2,
+    "points": 2,
+    "q": "Đa phương tiện và khung nội tuyến\na) Nêu tên 2 loại thẻ đơn và 3 loại thẻ đôi trong Bài 11.\nb) Khi chèn ảnh bằng <img>, tại sao nên chỉ thiết lập một trong hai thuộc tính width hoặc height? Vai trò của thuộc tính alt là gì?\nc) Kể tên 2 thẻ định dạng chữ cũ không còn được hỗ trợ hoặc ít dùng theo chuẩn HTML mới.",
+    "ans": "a) (0,75đ) Thẻ đơn: <img>, <source>. Thẻ đôi: <audio>, <video>, <iframe>.\nb) (0,75đ) Chỉ đặt width hoặc height để giữ đúng tỉ lệ, tránh ảnh bị méo. alt hiển thị văn bản thay thế khi ảnh không tải được.\nc) (0,5đ) <big> và <u>."
+   },
+   {
+    "lesson": "ÔN TẬP HTML",
+    "type": "essay",
+    "num": 3,
+    "points": 2,
+    "q": "Phân tích và sửa lỗi mã nguồn\nĐoạn mã dưới đây có 4 lỗi sai hoặc chưa tối ưu. Hãy chỉ ra và viết lại cho đúng:\n\n<h1>Giới thiệu trường học</h1>\n<p style=\"color: blue font-size: 16px\">Chào mừng bạn đến với <b><big>CLB Tin học</big></b>.</p>\n<img width=\"300\" height=\"200\">truonghoc.jpg</img>\n<video src=\"gioithieu.mp4\" autoplay></video>\n\n(Gợi ý: dấu phân cách trong style, thẻ cũ, cách dùng <img>, trải nghiệm khi phát video.)",
+    "ans": "Mỗi lỗi chỉ ra và sửa đúng: 0,5đ\n1. Thiếu dấu ; giữa color: blue và font-size: 16px.\n2. Dùng thẻ cũ <big> (thay bằng style=\"font-size: ...\" hoặc <strong>).\n3. Sai cú pháp <img>: là thẻ đơn, dùng src, không có </img>, nên thêm alt và chỉ đặt 1 chiều kích thước.\n4. <video> thiếu controls, và cần muted nếu muốn autoplay trên trình duyệt hiện đại.\n\n<h1>Giới thiệu trường học</h1>\n<p style=\"color: blue; font-size: 16px;\">Chào mừng bạn đến với <strong>CLB Tin học</strong>.</p>\n<img src=\"truonghoc.jpg\" alt=\"Hình ảnh trường học\" width=\"300\">\n<video src=\"gioithieu.mp4\" controls autoplay muted></video>"
+   },
+   {
+    "lesson": "ÔN TẬP HTML",
+    "type": "essay",
+    "num": 4,
+    "points": 4,
+    "q": "Vận dụng viết mã HTML\nViết mã HTML (chỉ phần trong <body>) tạo trang giới thiệu bài hát yêu thích:\n- Một tiêu đề <h1>, sau đó là đường kẻ ngang.\n- Đoạn văn giới thiệu 2 dòng (dùng <br>): tên bài hát in đậm quan trọng và đánh dấu nền; tên ca sĩ nhấn mạnh (in nghiêng); năm phát hành bằng chữ nhỏ; một công thức hoặc ký hiệu dùng chỉ số dưới/trên (H₂O, 10²).\n- Ảnh bìa bia.png rộng 250px, có văn bản thay thế.\n- Trình phát âm thanh hỗ trợ nhac.mp3 và nhac.ogg (dùng <source>), có thanh điều khiển.\n- Khung nội tuyến 560 x 315 nhúng video hoặc trang web ngoài, đặt tên khung_video.",
+    "ans": "<h1>Góc Âm Nhạc Của Tôi</h1>\n<hr>\n<p>\n  Bài hát yêu thích của tôi là <strong><mark>Nơi Này Có Anh</mark></strong>, do ca sĩ <em>Sơn Tùng M-TP</em> trình bày.<br>\n  Phát hành năm <small>(2017)</small>, nghe thư giãn như ly nước H<sub>2</sub>O mát lạnh trong ngày 10<sup>2</sup> độ.\n</p>\n<img src=\"bia.png\" alt=\"Ảnh bìa bài hát\" width=\"250\">\n<br>\n<audio controls>\n  <source src=\"nhac.mp3\" type=\"audio/mpeg\">\n  <source src=\"nhac.ogg\" type=\"audio/ogg\">\n</audio>\n<br>\n<iframe src=\"https://example.com\" width=\"560\" height=\"315\" name=\"khung_video\"></iframe>\n\nBiểu điểm: Ý 1: 0,5đ | Ý 2: 1,25đ | Ý 3: 0,75đ | Ý 4: 0,75đ | Ý 5: 0,75đ"
+   }
+  ]
+ },
+ {
+  "id": "tin_tl2",
+  "subject": "tin",
+  "grade": "12",
+  "title": "Tự luận Bài 8 và 11",
+  "file": "Đề tự luận",
+  "heading": "Tự luận Bài 8 và 11",
+  "desc": "2 câu tự luận, 3 điểm, quy về thang 10.",
+  "defaultMinutes": 20,
+  "questions": [
+   {
+    "lesson": "BÀI 8",
+    "type": "essay",
+    "num": 1,
+    "points": 1.5,
+    "q": "Trình bày văn bản\nViết mã HTML gồm: tiêu đề cấp 1 \"GIỚI THIỆU CÂU LẠC BỘ TIN HỌC\" màu xanh dương, phông Times New Roman; một đường kẻ ngang; đoạn văn \"Câu lạc bộ Tin học là nơi chia sẻ đam mê lập trình và thiết kế web.\" trong đó \"lập trình\" in đậm, \"thiết kế web\" in nghiêng.",
+    "ans": "<h1 style=\"color: blue; font-family: 'Times New Roman';\">GIỚI THIỆU CÂU LẠC BỘ TIN HỌC</h1>\n<hr>\n<p>Câu lạc bộ Tin học là nơi chia sẻ đam mê <strong>lập trình</strong> và <em>thiết kế web</em>.</p>\n\nLưu ý: có thể dùng <b>, <i> nhưng nên ưu tiên <strong>, <em>. Các thuộc tính trong style cách nhau bằng dấu ;"
+   },
+   {
+    "lesson": "BÀI 11",
+    "type": "essay",
+    "num": 2,
+    "points": 1.5,
+    "q": "Đa phương tiện và khung nội tuyến\nViết mã HTML để:\na) Chèn ảnh images/hoat_dong.jpg, văn bản thay thế \"Hoạt động ngoại khóa\", rộng 500px.\nb) Chèn video videos/gioi_thieu.mp4 kích thước 640 x 360, có thanh điều khiển.\nc) Tạo khung nội tuyến hiển thị lien_he.html, rộng 80%, cao 400px.",
+    "ans": "a) <img src=\"images/hoat_dong.jpg\" alt=\"Hoạt động ngoại khóa\" width=\"500\">\nb) <video src=\"videos/gioi_thieu.mp4\" width=\"640\" height=\"360\" controls></video>\nc) <iframe src=\"lien_he.html\" width=\"80%\" height=\"400\"></iframe>\n\nLưu ý: kích thước pixel chỉ ghi số, phần trăm ghi rõ %. Đường dẫn dùng dấu /."
+   }
+  ]
+ }
+]);
