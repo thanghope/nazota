@@ -1532,3 +1532,303 @@
   }
  ]
 };
+(window.EXTRA_EXAMS=window.EXTRA_EXAMS||[]).push({
+ "id": "sinh_tl",
+ "subject": "sinh",
+ "grade": "12",
+ "title": "Tự luận Sinh CK1",
+ "file": "TỰ LUẬN CKI- SINH12.docx",
+ "heading": "Tự Luận Cuối Kì 1 Sinh Học 12",
+ "desc": "Bài 11, 12, 18. Web tự chấm theo ý chính.",
+ "defaultMinutes": 45,
+ "questions": [
+  {
+   "lesson": "BÀI 12: ĐỘT BIẾN NHIỄM SẮC THỂ",
+   "type": "essay",
+   "points": 1,
+   "q": "Nêu nguyên nhân và cơ chế phát sinh đột biến cấu trúc NST.",
+   "ans": "Nguyên nhân: tác nhân vật lí (tia X, tia gamma), chất hoá học làm đứt gãy cùng lúc hai mạch DNA, sau đó các đoạn được nối lại theo cách khác hoặc không được nối lại.\nCơ chế: trong giảm phân, các NST tiếp hợp và trao đổi chéo không cân giữa các đoạn có trình tự nucleotide tương đồng.",
+   "ideas": [
+    [
+     "Tác nhân vật lí",
+     "vật lí|vật lý|tia x|gamma|phóng xạ"
+    ],
+    [
+     "Tác nhân hoá học",
+     "hoá học|hóa chất|hoá chất"
+    ],
+    [
+     "Đứt gãy DNA",
+     "đứt"
+    ],
+    [
+     "Nối lại sai hoặc không nối",
+     "nối"
+    ],
+    [
+     "Trao đổi chéo",
+     "trao đổi chéo"
+    ]
+   ],
+   "num": 1
+  },
+  {
+   "lesson": "BÀI 12: ĐỘT BIẾN NHIỄM SẮC THỂ",
+   "type": "essay",
+   "points": 2,
+   "q": "Phân biệt nguyên nhân và cơ chế phát sinh đột biến lệch bội với đột biến đa bội.",
+   "ans": "Lệch bội: chưa biết rõ tác nhân chính. Một hoặc một vài cặp NST không phân li trong giảm phân tạo giao tử lệch bội; giao tử này thụ tinh tạo thể lệch bội. Xảy ra ở cả NST thường và NST giới tính.\nĐa bội: chưa rõ nguyên nhân; colchicine ngăn hình thành thoi phân bào làm tất cả các cặp NST không phân li.\n- Tự đa bội: rối loạn nguyên phân ở phôi sớm, hoặc rối loạn giảm phân (tạo giao tử 2n, 4n) rồi thụ tinh.\n- Dị đa bội: lai xa kết hợp đa bội hoá.",
+   "ideas": [
+    [
+     "Lệch bội: một hoặc một vài cặp",
+     "một vài|một hoặc|một số cặp"
+    ],
+    [
+     "Đa bội: tất cả các cặp",
+     "tất cả|toàn bộ"
+    ],
+    [
+     "NST không phân li",
+     "không phân li|không phân ly"
+    ],
+    [
+     "Colchicine / thoi phân bào",
+     "colchicin|cônsixin|thoi"
+    ],
+    [
+     "Giao tử bất thường rồi thụ tinh",
+     "giao tử+thụ tinh|giao tử+kết hợp"
+    ],
+    [
+     "Lai xa và đa bội hoá",
+     "lai xa"
+    ]
+   ],
+   "num": 2
+  },
+  {
+   "lesson": "BÀI 12: ĐỘT BIẾN NHIỄM SẮC THỂ",
+   "type": "essay",
+   "points": 2,
+   "q": "Phân tích hậu quả của 4 dạng đột biến cấu trúc NST. Lấy ví dụ.",
+   "ans": "Mất đoạn: mất vật chất di truyền, phần nhiều có hại. VD: mất đoạn vai ngắn NST số 5 gây hội chứng tiếng mèo kêu.\nLặp đoạn: tăng chiều dài NST, tăng số bản sao gene. VD: ở đại mạch làm tăng hoạt tính enzyme amylase.\nĐảo đoạn: không mất vật chất di truyền; có thể làm hỏng gene ở hai đầu đoạn đảo hoặc tạo gene mới. VD: đảo đoạn ở muỗi giúp thích nghi với các môi trường khác nhau.\nChuyển đoạn: thay đổi kích thước NST, nhóm gene liên kết, vị trí gene, mức biểu hiện gene. VD: chuyển đoạn giữa NST 9 và 22 gây ung thư máu ác tính.",
+   "ideas": [
+    [
+     "Mất đoạn: mất vật chất di truyền",
+     "mất vật chất|mất gene|mất gen|có hại"
+    ],
+    [
+     "Lặp đoạn: tăng chiều dài / số bản sao",
+     "tăng chiều dài|tăng số|bản sao"
+    ],
+    [
+     "Đảo đoạn: không mất vật chất, hỏng hoặc tạo gene",
+     "không làm mất|không mất|gene mới|gen mới"
+    ],
+    [
+     "Chuyển đoạn: đổi nhóm liên kết, vị trí",
+     "liên kết|vị trí"
+    ],
+    [
+     "Ví dụ mất đoạn",
+     "mèo kêu"
+    ],
+    [
+     "Ví dụ lặp đoạn",
+     "amylase|đại mạch|mắt dẹt"
+    ],
+    [
+     "Ví dụ đảo đoạn",
+     "muỗi"
+    ],
+    [
+     "Ví dụ chuyển đoạn",
+     "ung thư|9+22"
+    ]
+   ],
+   "num": 3
+  },
+  {
+   "lesson": "BÀI 11: LIÊN KẾT GENE VÀ HOÁN VỊ GENE",
+   "type": "essay",
+   "points": 1,
+   "q": "Lai phân tích cơ thể dị hợp hai cặp gene (A, B trội hoàn toàn) thu được: 41% AaBb : 41% aabb : 9% Aabb : 9% aaBb. Xác định kiểu gene của cơ thể dị hợp và tần số hoán vị gene.",
+   "ans": "Hai loại lớn là AB và ab nên kiểu gene là AB/ab (dị hợp tử đều).\nTần số hoán vị f = 9% + 9% = 18%.",
+   "ideas": [
+    [
+     "Kiểu gene AB/ab",
+     "ab/ab|dị hợp đều|dị hợp tử đều"
+    ],
+    [
+     "f = 18%",
+     "18%|0,18|0.18"
+    ]
+   ],
+   "num": 4
+  },
+  {
+   "lesson": "BÀI 11: LIÊN KẾT GENE VÀ HOÁN VỊ GENE",
+   "type": "essay",
+   "points": 1,
+   "q": "P: AB/ab x AB/ab, hoán vị gene ở cả hai bên với f = 20%. Tính tỉ lệ kiểu gene ab/ab và tỉ lệ các kiểu hình ở đời con.",
+   "ans": "Giao tử: AB = ab = 0,4; Ab = aB = 0,1.\nab/ab = 0,4 x 0,4 = 16%.\nA-B- = 66%; A-bb = 9%; aaB- = 9%; aabb = 16%.",
+   "ideas": [
+    [
+     "ab/ab = 16%",
+     "16%|0,16|0.16"
+    ],
+    [
+     "A-B- = 66%",
+     "66%|0,66|0.66"
+    ],
+    [
+     "A-bb = aaB- = 9%",
+     "9%|0,09|0.09"
+    ]
+   ],
+   "num": 5
+  },
+  {
+   "lesson": "BÀI 18: DI TRUYỀN HỌC QUẦN THỂ",
+   "type": "essay",
+   "points": 1,
+   "q": "Nêu khái niệm và đặc điểm cấu trúc di truyền của quần thể tự phối.",
+   "ans": "Quần thể tự phối gồm các cá thể tự thụ phấn (thực vật) hoặc tự thụ tinh (động vật).\n- Tỉ lệ dị hợp giảm dần, đồng hợp tăng dần.\n- Tần số allele không đổi nếu không có nhân tố tiến hoá khác.\n- Phân hoá thành các dòng thuần có kiểu gene khác nhau.",
+   "ideas": [
+    [
+     "Tự thụ phấn / tự thụ tinh",
+     "tự thụ"
+    ],
+    [
+     "Dị hợp giảm",
+     "dị hợp+giảm"
+    ],
+    [
+     "Đồng hợp tăng",
+     "đồng hợp+tăng"
+    ],
+    [
+     "Tần số allele không đổi",
+     "không đổi|không thay đổi"
+    ],
+    [
+     "Dòng thuần",
+     "dòng thuần"
+    ]
+   ],
+   "num": 6
+  },
+  {
+   "lesson": "BÀI 18: DI TRUYỀN HỌC QUẦN THỂ",
+   "type": "essay",
+   "points": 1,
+   "q": "Nêu khái niệm và đặc điểm cấu trúc di truyền của quần thể ngẫu phối.",
+   "ans": "Quần thể ngẫu phối gồm các cá thể giao phối ngẫu nhiên.\n- Tạo nhiều biến dị tổ hợp, đa dạng di truyền.\n- Khi quần thể lớn, không chịu tác động của nhân tố tiến hoá: tần số allele và thành phần kiểu gene ổn định.\n- Đạt cân bằng theo định luật Hardy - Weinberg.",
+   "ideas": [
+    [
+     "Giao phối ngẫu nhiên",
+     "ngẫu nhiên"
+    ],
+    [
+     "Biến dị tổ hợp / đa dạng",
+     "biến dị tổ hợp|đa dạng"
+    ],
+    [
+     "Ổn định qua các thế hệ",
+     "ổn định|không đổi"
+    ],
+    [
+     "Hardy - Weinberg",
+     "hardy|cân bằng"
+    ]
+   ],
+   "num": 7
+  },
+  {
+   "lesson": "BÀI 18: DI TRUYỀN HỌC QUẦN THỂ",
+   "type": "essay",
+   "points": 1,
+   "q": "Phân biệt quần thể tự phối và quần thể ngẫu phối.",
+   "ans": "Hình thức: tự thụ phấn, tự thụ tinh / giao phối ngẫu nhiên.\nDị hợp: giảm dần / ổn định khi cân bằng.\nĐồng hợp: tăng dần / ổn định khi cân bằng.\nTần số allele: đều không đổi khi không có nhân tố tiến hoá.\nĐặc điểm: phân hoá thành dòng thuần / duy trì đa dạng di truyền.",
+   "ideas": [
+    [
+     "Hình thức sinh sản",
+     "tự thụ+ngẫu nhiên"
+    ],
+    [
+     "Dị hợp",
+     "dị hợp"
+    ],
+    [
+     "Đồng hợp",
+     "đồng hợp"
+    ],
+    [
+     "Tần số allele",
+     "tần số"
+    ],
+    [
+     "Dòng thuần và đa dạng",
+     "dòng thuần+đa dạng"
+    ]
+   ],
+   "num": 8
+  },
+  {
+   "lesson": "BÀI 18: DI TRUYỀN HỌC QUẦN THỂ",
+   "type": "essay",
+   "points": 1,
+   "q": "Nêu các điều kiện nghiệm đúng của định luật Hardy - Weinberg.",
+   "ans": "1. Quần thể kích thước lớn.\n2. Các cá thể giao phối ngẫu nhiên.\n3. Không có đột biến (hoặc không đáng kể).\n4. Không có di - nhập gene.\n5. Không có chọn lọc tự nhiên.",
+   "ideas": [
+    [
+     "Kích thước lớn",
+     "lớn"
+    ],
+    [
+     "Ngẫu phối",
+     "ngẫu nhiên|ngẫu phối"
+    ],
+    [
+     "Không đột biến",
+     "đột biến"
+    ],
+    [
+     "Không di - nhập gene",
+     "nhập"
+    ],
+    [
+     "Không chọn lọc tự nhiên",
+     "chọn lọc"
+    ]
+   ],
+   "num": 9
+  },
+  {
+   "lesson": "BÀI 18: DI TRUYỀN HỌC QUẦN THỂ",
+   "type": "essay",
+   "points": 1,
+   "q": "Nêu ý nghĩa của định luật Hardy - Weinberg.",
+   "ans": "- Giải thích vì sao có quần thể duy trì ổn định cấu trúc di truyền qua nhiều thế hệ.\n- Cơ sở xác định tần số allele và kiểu gene.\n- Dự đoán thành phần kiểu gene ở thế hệ sau.\n- Có ý nghĩa trong di truyền quần thể và y học (tần số allele gây bệnh).",
+   "ideas": [
+    [
+     "Giải thích sự ổn định",
+     "ổn định"
+    ],
+    [
+     "Xác định tần số",
+     "tần số"
+    ],
+    [
+     "Dự đoán thế hệ sau",
+     "dự đoán"
+    ],
+    [
+     "Y học / bệnh di truyền",
+     "y học|bệnh"
+    ]
+   ],
+   "num": 10
+  }
+ ]
+});
