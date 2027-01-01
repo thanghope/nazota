@@ -1105,22 +1105,22 @@
     {
      "label": "a",
      "text": "<form> là thẻ được sử dụng để nhóm các phần tử liên quan trọng biểu mẫu.",
-     "ans": false
+     "ans": true
     },
     {
      "label": "b",
      "text": "Thẻ <input> với type=\"checkbox\" cho phép người dùng chọn một hoặc nhiều tùy chọn từ danh sách.",
-     "ans": true
+     "ans": false
     },
     {
      "label": "c",
      "text": "Thẻ <label> không cần thiết nếu thẻ <input> đã có thuộc tính id.",
-     "ans": false
+     "ans": true
     },
     {
      "label": "d",
      "text": "Thẻ <fieldset> được sử dụng để tạo khung bao quanh các phần tử của biểu mẫu và có thể chứa thẻ <legend> để đặt tên cho nhóm phần tử.",
-     "ans": true
+     "ans": false
     }
    ]
   },
