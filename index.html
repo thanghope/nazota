@@ -352,7 +352,7 @@ html #home-view:not(.fest) .hv-top h2{font-size:26px}
 .nz-tag{display:inline-block;background:#fbbf24;color:#422006;border-radius:99px;padding:1px 8px;font-size:11px;font-weight:800;margin-left:6px;vertical-align:middle;white-space:nowrap}
 .nz-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:18px}.nz-tabs button{border:1px solid var(--c-cbd5e1);border-radius:10px;padding:9px;font-weight:700;font-size:13px}.nz-tabs [aria-selected=true]{background:var(--c-1d4e79);color:var(--c-fff)}
 .nz-or{display:flex;align-items:center;gap:10px;margin:16px 0;font-size:12px;color:#64748b}.nz-or:before,.nz-or:after{content:"";flex:1;border-top:1px solid var(--c-cbd5e1)}
-body.trial :is(#btn-share,#btn-retry-wrong,#btn-retry-flag,[data-tab=vocab],#btn-open-upload,#btn-review-bank,#btn-dl-subject,label:has(#opt-shuffle-q),label:has(#opt-shuffle-a))::after{content:"VIP";background:#fbbf24;color:#422006;border-radius:99px;padding:0 6px;font-size:10px;font-weight:800;margin-left:6px}
+body.trial :is(#btn-share,#btn-retry-both,#btn-retry-wrong,#btn-retry-flag,[data-tab=vocab],#btn-open-upload,#btn-review-bank,#btn-dl-subject,label:has(#opt-shuffle-q),label:has(#opt-shuffle-a))::after{content:"VIP";background:#fbbf24;color:#422006;border-radius:99px;padding:0 6px;font-size:10px;font-weight:800;margin-left:6px}
 body.trial .hv-menu [data-tab=vocab]{position:relative}body.trial .hv-menu [data-tab=vocab]::after{position:absolute;top:2px;right:2px;margin:0}
 .nz-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;z-index:70;width:max-content;max-width:92vw;background:var(--c-1d4e79);color:var(--c-fff);border-radius:12px;padding:10px 16px;font-size:13px;font-weight:600}
 </style>
@@ -371,14 +371,6 @@ body.trial .hv-menu [data-tab=vocab]{position:relative}body.trial .hv-menu [data
   </div>
   <div class="p-7 sm:p-10">
     <div class="nz-tabs" role="tablist"><button type="button" role="tab" id="tab-login" aria-selected="true">Đăng nhập</button><button type="button" role="tab" id="tab-reg" aria-selected="false">Đăng ký tài khoản</button></div>
-    <div class="mt-4 text-sm"><label class="flex gap-2 items-start"><input type="checkbox" id="agree" class="mt-1"><span>Tôi đã đọc và đồng ý với Điều khoản sử dụng và việc xử lý dữ liệu cá nhân bên dưới. Nếu dưới 16 tuổi, tôi đã được cha mẹ hoặc người giám hộ đồng ý.</span></label>
-<details class="mt-2"><summary class="cursor-pointer font-semibold text-blue-700">Xem điều khoản và chính sách dữ liệu</summary><div class="mt-2 space-y-2 max-h-48 overflow-auto text-slate-500">
-<p><b>Dữ liệu thu thập:</b> họ tên hiển thị, tên đăng nhập, mật khẩu, mã thiết bị; nếu dùng Google thì có thêm email và thông tin hồ sơ cơ bản; nội dung đề bạn tải lên.</p>
-<p><b>Mục đích:</b> đăng nhập, quản lý tài khoản, giới hạn thiết bị, cung cấp chức năng ôn tập.</p>
-<p><b>Bên thứ ba:</b> Google (đăng nhập). Khi bật đọc đề bằng AI, nội dung đề được gửi đến Google Gemini.</p>
-<p><b>Quyền của bạn:</b> xem, sửa, xóa dữ liệu, rút lại sự đồng ý bằng cách liên hệ quản trị viên (Zalo 0898 362 548).</p>
-<p><b>Sử dụng:</b> không chia sẻ tài khoản, không tải lên nội dung vi phạm pháp luật hoặc bạn không có quyền sử dụng.</p></div></details>
-<p id="agree-msg" role="alert" class="text-red-600 empty:hidden"></p></div>
     <form id="login-form" novalidate class="space-y-4">
       <div><h1 class="text-2xl font-bold">Đăng nhập</h1><p class="text-sm text-slate-500 mt-1">Đăng nhập bằng tài khoản của bạn.</p></div>
       <label class="block text-sm font-semibold">Tên đăng nhập<input id="login-user" autocomplete="username" autocapitalize="none" class="lg-in"></label>
@@ -388,6 +380,14 @@ body.trial .hv-menu [data-tab=vocab]{position:relative}body.trial .hv-menu [data
     </form>
     <form id="reg-form" novalidate class="space-y-3" hidden><h1 class="text-2xl font-bold">Đăng ký tài khoản</h1><label class="block text-sm font-semibold">Họ và tên hiển thị<input id="reg-name" type="text" autocomplete="name" autocapitalize="none" class="lg-in"></label><label class="block text-sm font-semibold">Tên đăng nhập (không dấu, không khoảng trắng)<input id="reg-user" type="text" autocomplete="username" autocapitalize="none" class="lg-in"></label><label class="block text-sm font-semibold">Mật khẩu (từ 6 ký tự)<span class="relative block"><input id="reg-pass" type="password" autocomplete="new-password" autocapitalize="none" class="lg-in" style="padding-right:64px"><button type="button" data-eye="reg-pass" class="absolute right-2 top-1/2 -translate-y-1/2 mt-0.5 px-2 py-1 text-xs font-bold text-blue-700">Hiện</button></span></label><label class="block text-sm font-semibold">Xác nhận mật khẩu<span class="relative block"><input id="reg-pass2" type="password" autocomplete="new-password" autocapitalize="none" class="lg-in" style="padding-right:64px"><button type="button" data-eye="reg-pass2" class="absolute right-2 top-1/2 -translate-y-1/2 mt-0.5 px-2 py-1 text-xs font-bold text-blue-700">Hiện</button></span></label><p id="reg-error" role="alert" class="text-sm text-red-600 empty:hidden"></p><button class="w-full bg-blue-600 text-white font-bold rounded-xl py-3.5 disabled:opacity-60">Tạo tài khoản dùng thử</button></form>
     <div class="nz-or">hoặc</div><div id="g-btn" class="flex justify-center"><button type="button" id="g-fallback" class="ed-btn w-full">Tiếp tục với Google (Gmail)</button></div><p id="g-msg" role="alert" class="text-sm text-red-600 text-center empty:hidden"></p>
+    <div class="mt-4 text-sm"><label class="flex gap-2 items-start"><input type="checkbox" id="agree" class="mt-1"><span>Tôi đã đọc và đồng ý với Điều khoản sử dụng và việc xử lý dữ liệu cá nhân bên dưới. Nếu dưới 16 tuổi, tôi đã được cha mẹ hoặc người giám hộ đồng ý.</span></label>
+<details class="mt-2"><summary class="cursor-pointer font-semibold text-blue-700">Xem điều khoản và chính sách dữ liệu</summary><div class="mt-2 space-y-2 max-h-48 overflow-auto text-slate-500">
+<p><b>Dữ liệu thu thập:</b> họ tên hiển thị, tên đăng nhập, mật khẩu, mã thiết bị; nếu dùng Google thì có thêm email và thông tin hồ sơ cơ bản; nội dung đề bạn tải lên.</p>
+<p><b>Mục đích:</b> đăng nhập, quản lý tài khoản, giới hạn thiết bị, cung cấp chức năng ôn tập.</p>
+<p><b>Bên thứ ba:</b> Google (đăng nhập). Khi bật đọc đề bằng AI, nội dung đề được gửi đến Google Gemini.</p>
+<p><b>Quyền của bạn:</b> xem, sửa, xóa dữ liệu, rút lại sự đồng ý bằng cách liên hệ quản trị viên (Zalo 0898 362 548).</p>
+<p><b>Sử dụng:</b> không chia sẻ tài khoản, không tải lên nội dung vi phạm pháp luật hoặc bạn không có quyền sử dụng.</p></div></details>
+<p id="agree-msg" role="alert" class="text-red-600 empty:hidden"></p></div>
     <div class="mt-7 pt-5 border-t border-slate-200">
       <p class="text-sm text-slate-500 mb-3">Cần tài khoản, quên mật khẩu hoặc muốn đổi máy? Liên hệ quản trị viên:</p>
       <div class="grid grid-cols-2 gap-2">
@@ -647,6 +647,7 @@ body.trial .hv-menu [data-tab=vocab]{position:relative}body.trial .hv-menu [data
             <div class="flex flex-wrap gap-2">
               <button id="btn-retry-wrong" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-500 hover:bg-amber-600 text-white">Làm lại câu sai</button>
               <button id="btn-retry-flag" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-amber-500 text-amber-600">Làm lại câu cắm cờ</button>
+<button id="btn-retry-both" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-500 hover:bg-amber-600 text-white">Làm lại câu sai + cắm cờ</button>
 <button id="btn-retry-all" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white">Làm lại đề này</button>
             </div>
           </div>
@@ -1709,6 +1710,11 @@ body.trial .hv-menu [data-tab=vocab]{position:relative}body.trial .hv-menu [data
       const wrongQs = state.questions.filter((_, i) => !isCorrect(i));
       startExam(wrongQs);
     });
+    document.getElementById('btn-retry-both').addEventListener('click', () => {
+      const list = state.questions.filter((_, i) => !isCorrect(i) || state.flags[i]);
+      if (!list.length) { alert('Không có câu sai hay câu cắm cờ nào.'); return; }
+      startExam(list);
+    });
     document.getElementById('btn-history').addEventListener('click', () => {
       renderHistory();
       document.getElementById('history-overlay').classList.remove('hidden');
@@ -2756,7 +2762,7 @@ examDB.then(db=>{const r=db.transaction('exams').objectStore('exams').getAll();r
     document.addEventListener('click',e=>{
       if(!me().user||isVipUser())return;
       const lb=e.target.closest('label');
-      if(e.target.closest('#btn-share,#btn-retry-wrong,#btn-retry-flag,[data-tab=vocab],#btn-open-upload,#btn-review-bank,#btn-dl-subject,#btn-save-azota,#btn-parse-upload,#review-export')||lb?.querySelector('#opt-shuffle-q,#opt-shuffle-a')||e.target.matches('#opt-shuffle-q,#opt-shuffle-a')){
+      if(e.target.closest('#btn-share,#btn-retry-both,#btn-retry-wrong,#btn-retry-flag,[data-tab=vocab],#btn-open-upload,#btn-review-bank,#btn-dl-subject,#btn-save-azota,#btn-parse-upload,#review-export')||lb?.querySelector('#opt-shuffle-q,#opt-shuffle-a')||e.target.matches('#opt-shuffle-q,#opt-shuffle-a')){
         e.preventDefault();e.stopImmediatePropagation();openVip();}
     },true);
     let saved=null;try{saved=JSON.parse(localStorage.getItem(SESSION))}catch(x){}
@@ -4015,7 +4021,7 @@ document.addEventListener('mouseup',()=>setTimeout(apply));
 document.addEventListener('selectionchange',()=>{if(matchMedia('(pointer:coarse)').matches){clearTimeout(timer);timer=setTimeout(apply,700);}});
 // kéo chuột tô chữ trong đáp án thì không tính là chọn đáp án
 window.addEventListener('click',e=>{if(pen&&box.contains(e.target)&&e.target.closest('.opt-btn')&&(Date.now()-justMarked<400||!getSelection().isCollapsed)){e.preventDefault();e.stopImmediatePropagation();}},true);
-document.addEventListener('click',e=>{if(e.target.closest('#btn-start,#btn-back,#btn-retry-all,#btn-retry-wrong,#btn-retry-flag'))wipe();},true);
+document.addEventListener('click',e=>{if(e.target.closest('#btn-start,#btn-back,#btn-retry-all,#btn-retry-wrong,#btn-retry-both,#btn-retry-flag'))wipe();},true);
 new MutationObserver(paint).observe(box,{childList:true,subtree:true});
 })();
 </script>
