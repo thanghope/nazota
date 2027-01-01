@@ -1573,6 +1573,7 @@ body.trial .hv-menu [data-tab=vocab]{position:relative}body.trial .hv-menu [data
     }
 
     function syncRetry() {
+      window.countLesson?.(state, isCorrect);
       syncPractice();
       if (!state.submitted) return;
       const wrong = state.questions.some((_, i) => !isCorrect(i)), flag = state.questions.some((_, i) => state.flags[i]);
@@ -4252,6 +4253,62 @@ html body #home-view:not(.fest) div.hv-top h2{border:0!important;padding:0!impor
     }).join('');
   }
   draw();setInterval(draw,60000);
+})();
+</script>
+<style>
+.ft img{width:100%;max-width:420px;aspect-ratio:1;border-radius:12px;display:block;margin:12px auto}
+.ft p{max-width:52ch;margin:8px auto}.ft-list{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:16px}
+.ft-list button{border:2px solid transparent;border-radius:10px;padding:0;overflow:hidden;font-size:12px;font-weight:700}
+.ft-list button[aria-pressed=true]{border-color:#d97706}.ft-list img{margin:0;border-radius:0}
+</style>
+<script>
+(()=>{
+  const FUTURE=[
+    ['0–1 bài','Startup vỉa hè, vốn 0 đồng','Hồi đó hứa "mai học bù", ai ngờ mai tới thì ngồi lề đường nhìn trời mưa bằng cả tấm lòng. Cô chú ơi, cho con xin ít hạt…'],
+    ['2 bài','Tín đồ ẩm thực… mì gói không người lái','10 năm sau vẫn rất chung thủy với mì ly. Mở ví ra thấy con ruồi bay ra chào buổi sáng. Nước mắt chan mì, mặn mà đậm vị đời.'],
+    ['3 bài','Chiến thần rửa chén chuyên nghiệp','Không chịu gánh kiến thức thì giờ gánh núi chén. Tay đeo găng vàng như đang cầm vương miện, nhưng thâm quầng mắt thì không giấu được.'],
+    ['4 bài','Nhà toán học… trên xe buýt','Sáng nào cũng luyện nhẩm cộng trừ với mấy đồng xu lẻ xem đủ tiền vé xe buýt với ổ bánh mì không. Hơi hú hồn nhưng vẫn trụ được!'],
+    ['5 bài','Đủ ăn đủ mặc, chill cùng cà phê sữa đá','Học vừa đủ qua môn, lớn lên sống vừa đủ vui. Sáng vi vu con xe số cà phê sữa đá, không giàu nứt vách nhưng đời vẫn êm ru.'],
+    ['6 bài','Dân văn phòng hệ cây xanh','Ngày đi làm gõ phím, tối về có góc nhỏ chill chill, điều hòa mát rượi, hạt ăn không thiếu bữa. Cuộc sống bắt đầu có mùi ổn định rồi đấy!'],
+    ['7 bài','Trưởng phòng trẻ, bốn bánh sẵn sàng','Nhờ mấy đêm cày bài, giờ hết cảnh đội mưa đi xe máy. Chung cư gọn gàng, xe hơi đậu sẵn, ai gặp cũng bảo "có số hưởng ghê!".'],
+    ['8 bài','Chủ nhân nhà phố & SUV đen bóng','Ngày xưa bạn bè rủ đi chơi toàn bảo "đợi tí làm nốt bài". Giờ đứng trước nhà hai tầng cạnh con SUV đen, cười tỏa nắng luôn.'],
+    ['9 bài','Biệt thự hồ bơi, siêu xe đỏ rực','Sáng bơi hồ bơi riêng, chiều lái siêu xe đỏ đi dạo. Giờ chỉ đau đầu mỗi chuyện: hôm nay nên đi nghỉ dưỡng ở đâu cho đỡ chán?'],
+    ['10 bài trở lên','Tỷ phú du thuyền, trực thăng đỗ sân','Đỉnh cao chăm học: mua cả đảo, ngồi du thuyền dát vàng uống nước dừa, nhìn trực thăng đỗ ngoài xa. Tiền nhiều tới mức mèo cũng không đếm xuể!']
+  ];
+  const KEY='nz_lessons', counted=new WeakSet();
+  const read=()=>{try{const v=localStorage.getItem(KEY);if(v!==null)return Number(v)||0;}catch(e){}return state.history?.length||0;};
+  let total=read();
+  // Một bài được tính khi đã nộp (hoặc luyện tập xong) và trả lời ít nhất một nửa số câu
+  window.countLesson=(st)=>{
+    const qs=st.questions;if(!qs?.length||counted.has(qs))return;
+    const n=Object.values(st.answers).filter(a=>a!==''&&a!=null).length;
+    if(st.submitted?n<qs.length/2:(st.mode!=='practice'||n<qs.length))return;
+    counted.add(qs);total=read()+1;
+    try{localStorage.setItem(KEY,total);}catch(e){}
+    draw();
+  };
+  const menu=document.querySelector('.hv-menu'),study=document.querySelector('.hv [data-panel="study"]');
+  if(!menu||!study)return;
+  const tab=document.createElement('button');tab.type='button';tab.dataset.tab='future';tab.textContent='Tương lai';
+  menu.querySelector('[data-tab=vocab]').after(tab);
+  const panel=document.createElement('section');panel.className='hv-card ft';panel.dataset.panel='future';panel.hidden=true;
+  panel.style.cssText='grid-column:1/-1;text-align:center';study.parentElement.append(panel);
+  let view=null;
+  function draw(){
+    const mine=Math.min(10,Math.max(1,total)),v=view||mine,f=FUTURE[v-1];
+    panel.innerHTML='<h3>Dự đoán tương lai</h3><p>Bạn đã học '+total+' bài. '+(mine<10?'Làm thêm 1 bài nữa để đổi đời.':'Đã đạt mức cao nhất.')+'</p>'+
+      '<img src="tuonglai/'+v+'.jpg" alt="'+f[1]+'"><h3>Mức '+v+' ('+f[0]+'): '+f[1]+'</h3><p>'+f[2]+'</p><p style="font-size:12px;opacity:.7">Dự đoán cho vui thôi nha.</p>'+
+      '<div class="ft-list">'+FUTURE.map((x,i)=>'<button type="button" data-lv="'+(i+1)+'" aria-pressed="'+(i+1===v)+'"><img loading="lazy" src="tuonglai/'+(i+1)+'.jpg" alt="">Mức '+(i+1)+(i+1===mine?' (bạn)':'')+'</button>').join('')+'</div>';
+  }
+  panel.addEventListener('click',e=>{const b=e.target.closest('[data-lv]');if(b){view=+b.dataset.lv;draw();}});
+  tab.addEventListener('click',()=>{
+    view=null;draw();
+    document.querySelectorAll('.hv [data-panel]').forEach(el=>el.hidden=el!==panel);
+    menu.querySelectorAll('[data-tab]').forEach(b=>b===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  });
+  // Các tab cũ tự ẩn panel này
+  menu.querySelectorAll('[data-tab]').forEach(b=>{if(b!==tab)b.addEventListener('click',()=>panel.hidden=true);});
+  draw();
 })();
 </script>
 </body>
