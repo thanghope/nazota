@@ -1649,46 +1649,6 @@
    "num": 3
   },
   {
-   "lesson": "BÀI 11: LIÊN KẾT GENE VÀ HOÁN VỊ GENE",
-   "type": "essay",
-   "points": 1,
-   "q": "Lai phân tích cơ thể dị hợp hai cặp gene (A, B trội hoàn toàn) thu được: 41% AaBb : 41% aabb : 9% Aabb : 9% aaBb. Xác định kiểu gene của cơ thể dị hợp và tần số hoán vị gene.",
-   "ans": "Hai loại lớn là AB và ab nên kiểu gene là AB/ab (dị hợp tử đều).\nTần số hoán vị f = 9% + 9% = 18%.",
-   "ideas": [
-    [
-     "Kiểu gene AB/ab",
-     "ab/ab|dị hợp đều|dị hợp tử đều"
-    ],
-    [
-     "f = 18%",
-     "18%|0,18|0.18"
-    ]
-   ],
-   "num": 4
-  },
-  {
-   "lesson": "BÀI 11: LIÊN KẾT GENE VÀ HOÁN VỊ GENE",
-   "type": "essay",
-   "points": 1,
-   "q": "P: AB/ab x AB/ab, hoán vị gene ở cả hai bên với f = 20%. Tính tỉ lệ kiểu gene ab/ab và tỉ lệ các kiểu hình ở đời con.",
-   "ans": "Giao tử: AB = ab = 0,4; Ab = aB = 0,1.\nab/ab = 0,4 x 0,4 = 16%.\nA-B- = 66%; A-bb = 9%; aaB- = 9%; aabb = 16%.",
-   "ideas": [
-    [
-     "ab/ab = 16%",
-     "16%|0,16|0.16"
-    ],
-    [
-     "A-B- = 66%",
-     "66%|0,66|0.66"
-    ],
-    [
-     "A-bb = aaB- = 9%",
-     "9%|0,09|0.09"
-    ]
-   ],
-   "num": 5
-  },
-  {
    "lesson": "BÀI 18: DI TRUYỀN HỌC QUẦN THỂ",
    "type": "essay",
    "points": 1,
