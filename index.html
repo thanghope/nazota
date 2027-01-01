@@ -1544,7 +1544,43 @@ body.trial .hv-menu [data-tab=vocab]{position:relative}body.trial .hv-menu [data
       });
     }
 
+    function syncPractice() {
+      const on = state.mode === 'practice' && !state.submitted;
+      // Chỉ tính câu đã trả lời xong là câu sai
+      const done = (q, i) => { const a = state.answers[i]; if (a === undefined || a === null) return false;
+        return typeof a === 'object' ? Object.keys(a).length >= (q.items || []).length : String(a).trim() !== ''; };
+      const wrong = (q, i) => done(q, i) && !isCorrect(i), flag = (q, i) => !!state.flags[i];
+      const sets = [['Làm lại câu sai', wrong], ['Làm lại câu cắm cờ', flag], ['Làm lại câu sai + cắm cờ', (q, i) => wrong(q, i) || flag(q, i)]];
+      const hasWrong = state.questions.some(wrong), hasFlag = state.questions.some(flag);
+      ['btn-submit-side', 'btn-submit-mobile'].forEach(id => {
+        const anchor = document.getElementById(id);
+        let box = document.getElementById(id + '-redo');
+        if (!box) { box = document.createElement('div'); box.id = id + '-redo'; anchor.before(box); }
+        box.textContent = '';
+        if (!on) return;
+        [hasWrong, hasFlag, hasWrong && hasFlag].forEach((show, n) => {
+          if (!show) return;
+          const b = document.createElement('button');
+          b.type = 'button'; b.textContent = sets[n][0];
+          b.className = 'w-full py-2.5 mt-2 rounded-xl border border-amber-500 text-amber-600 font-bold text-sm';
+          b.onclick = () => {
+            if (!isVipUser()) { nzToast('Tính năng làm lại dành cho tài khoản VIP'); return; }
+            startExam(state.questions.filter(sets[n][1]));
+          };
+          box.append(b);
+        });
+      });
+    }
+
+    function syncRetry() {
+      syncPractice();
+      if (!state.submitted) return;
+      const wrong = state.questions.some((_, i) => !isCorrect(i)), flag = state.questions.some((_, i) => state.flags[i]);
+      document.getElementById('btn-retry-flag').classList.toggle('hidden', !flag);
+      document.getElementById('btn-retry-both').classList.toggle('hidden', !(wrong && flag));
+    }
     function renderSheet() {
+      syncRetry();
       const total = state.questions.length;
       let done = 0;
       const btns = state.questions.map((q, idx) => {
@@ -4183,6 +4219,40 @@ function cropFromPdf(i){
   close.onclick=()=>box.remove();
   show();
 }
+</script>
+<style>
+html body #home-view div.hv-top .mascot{display:none!important}
+html body #home-view:not(.fest) div.hv-top.hv-top.hv-top{background:#fff!important;color:#1d2436!important;border:1px solid #d8dce6!important;border-radius:12px!important;outline:0!important;box-shadow:none!important;padding:24px 28px!important;min-height:0;gap:24px}
+html.dark body #home-view:not(.fest) div.hv-top.hv-top.hv-top{background:#1d1d33!important;color:#eceef7!important;border-color:#34345a!important}
+html body #home-view:not(.fest) div.hv-top::before,html body #home-view:not(.fest) div.hv-top::after{content:none!important}
+html body #home-view:not(.fest) div.hv-top h2{border:0!important;padding:0!important}
+.cd{display:flex;flex-wrap:wrap;list-style:none;margin:0;padding:0}
+.cd li{min-width:92px;padding:2px 16px;border-left:1px solid #8886;text-align:left}
+.cd b{display:block;font-size:30px;line-height:1.3;font-variant-numeric:tabular-nums}
+.cd span,.cd small{display:block;font-size:12px}.cd span{font-weight:700}.cd small{opacity:.7}
+</style>
+<script>
+// Ngày thi: sửa ở đây khi có lịch chính thức (date: 'năm-tháng-ngày', để trống nếu chưa công bố)
+(()=>{
+  const EXAMS=[
+    {name:'THPT 2027',date:'2027-06-11',note:'dự kiến 11/6'},
+    {name:'V-ACT',date:'2027-03-28',note:'đợt 1, dự kiến 28/3'},
+    {name:'HSA',date:'',note:'chưa có lịch thi'},
+    {name:'SPT',date:'',note:'dự kiến cuối T5'},
+    {name:'H-SCA',date:'',note:'dự kiến tháng 4'}
+  ];
+  const box=document.querySelector('#home-view .hv-top');if(!box)return;
+  const ul=document.createElement('ul');ul.className='cd';box.append(ul);
+  function draw(){
+    const n=new Date(),today=Date.UTC(n.getFullYear(),n.getMonth(),n.getDate());
+    ul.innerHTML=EXAMS.map(e=>{
+      let big='--',note=e.note;
+      if(e.date){const d=Math.round((Date.parse(e.date)-today)/864e5);if(d>0)big=d;else{big=d===0?'0':'--';note=d===0?'thi hôm nay':'đã thi';}}
+      return '<li><span>'+e.name+'</span><b>'+big+'</b><small>'+(big==='--'?note:'ngày · '+note)+'</small></li>';
+    }).join('');
+  }
+  draw();setInterval(draw,60000);
+})();
 </script>
 </body>
 </html>
